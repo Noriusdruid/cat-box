@@ -13,8 +13,8 @@ t=TAIL; tp=lambda s:tuple(np.array(t['b'])+np.array(t['d'])*s)
 C=[('root',None,(X0,G,0)),('hips','root',(622,168,0)),('spine1','hips',(560,166,0)),('spine2','spine1',(490,172,0)),('chest','spine2',(415,178,0)),('neck1','chest',(332,176,0)),('neck2','neck1',(292,136,0)),('head','neck2',(256,102,0)),('jaw','head',JAW['h'])]
 C+=[('tail%d'%i,'tail%d'%(i-1) if i else 'hips',tp(6+i*41.)) for i in range(8)]+[('tag','neck2',(252,172,0))]
 D=[('ear','head',EAR['b']),('earTip','ear',tuple(np.array(EAR['b'])*.5+np.array(EAR['t'])*.5)),('eye','head',EYE['c']),('lidU','head',EYE['c']),('lidD','head',EYE['c']),('lip','head',(186,122,10)),('brow','head',(200,80,14)),
-   ('fScap','chest',(366,150,30)),('fUpper','fScap',(309,220,36)),('fLower','fUpper',(361,281,32)),('fPaw','fLower',(338,414,25)),('fToe','fPaw',(322,437,25.5)),
-   ('hThigh','hips',(634,186,32)),('hShin','hThigh',(590,277,39)),('hFoot','hShin',(706,352,34)),('hToe','hFoot',(698,433,37))]
+   ('fScap','chest',(368,146,30)),('fUpper','fScap',(306,214,36)),('fElb','fUpper',(364,284,32)),('fLower','fUpper',(364,284,32)),('fPaw','fLower',(338,414,25)),('fToe','fPaw',(322,437,25.5)),
+   ('hHip','hips',(645,166,30)),('hThigh','hips',(645,166,30)),('hKnee','hThigh',(604,288,40)),('hShin','hThigh',(604,288,40)),('hHock','hShin',(706,352,34)),('hFoot','hShin',(706,352,34)),('hToe','hFoot',(698,433,37))]
 bones=[];idx={}
 def add(n,p,pos): idx[n]=len(bones); bones.append((n,idx[p] if p else -1,pos))
 for n,p,pos in C: add(n,p,pos)
@@ -78,18 +78,25 @@ def heat(cols,k):
     D=Dm[:,cols]; mn=D.min(1); P=(D<=mn[:,None]*1.02+.05).astype(float); P/=P.sum(1,keepdims=True); h=ar*k/np.maximum(mn,3)**2
     W=np.maximum(0,sl.splu((Lp+sp.diags(h)).tocsc()).solve(P*h[:,None])); return W/W.sum(1,keepdims=True)
 W=np.zeros((N,len(names))); leg=[j for j,n in enumerate(names) if n[-1] in 'LR' and n[0] in 'fh' and n[1].isupper()]; tr=[j for j in range(len(names)) if j not in leg]
-W[:,tr]=heat(tr,.12); va32=va.astype(np.float32)
+W[:,tr]=heat(tr,.07); va32=va.astype(np.float32)
 def only(fn): q=Prog(); fn(q); q.load(); return dist(va32)
 dT=only(trunk); dF=only(lambda q:foreleg(q,0,16)); dH=only(lambda q:hindleg(q,0)); build().load()
-for pre,dl,wd in(('f',dF,13.),('h',dH,15.)):              # how much a point belongs to a leg: is it nearer the leg's own shape or the trunk's
-    mem=np.where(va[:,1]>300,1.,sm(-wd,wd,dT-dl)*sm(26,6,dl)); 
-    if pre=='h': mem*=(.05+.95*sm(190,288,va[:,1]))*(1-.75*sm(632,672,va[:,0])*sm(285,225,va[:,1]))          # the top of the haunch stays with the hips
-    else: mem*=.35+.65*sm(150,215,va[:,1])
-    for s,sg in(('L',-1),('R',1)):
-        c=[j for j in leg if names[j][0]==pre and names[j][-1]==s]; on=mem*((v[:,0]<470) if pre=='f' else (v[:,0]>=470))*sm(-7,7,v[:,2]*sg)*(va[:,0]<720 if pre=='h' else 1)
-        W*=(1-on)[:,None]; W[:,c]+=heat(c,.35)*on[:,None]
+x_,y_=va[:,0],va[:,1]; names=[n for n in names if not(n[-1] in 'LR' and n[0] in 'fh' and n[1].isupper())]; W=W[:,tr]; legW={}
+def bend(p,n,w): n=np.array(n,float);n/=np.linalg.norm(n); return sm(-w,w,(x_-p[0])*n[0]+(y_-p[1])*n[1])        # 0 above the joint, 1 below
+def split(w): return np.maximum(0,1-2*w),1-np.abs(2*w-1),np.maximum(0,2*w-1)                                      # parent, half-way bone, child
+hind=(v[:,0]>=470)&(x_<722)&~((y_<260)&(x_>690)); fore=v[:,0]<470
+fem=((x_-645)*(604-645)+(y_-166)*(288-166))/((604-645)**2+(288-166)**2.)                                          # how far down the thigh
+memH=np.where(y_>296,1.,np.clip(sm(-20,20,dT-dH),0,1)*sm(30,8,dH)); memF=np.where(y_>300,1.,sm(-16,16,dT-dF)*sm(28,7,dF))
+hip=sm(-.12,.62,fem)*memH; kn=bend((604,288),(-.14,.99),32); hk=bend((706,352),(.435,.9),17); to=bend((698,431),(0,1),6)
+sho=sm(168,262,y_)*memF; el=bend((360,285),(.12,.99),27); wr=bend((338,413),(0,1),11); tf=bend((322,434),(0,1),5)
+for s,sg in(('L',-1),('R',1)):
+    side=sm(-6,6,v[:,2]*sg); P0,H0,C0=split(hip); P1,H1,C1=split(kn); P2,H2,C2=split(hk); on=hind*side
+    legW['hHip'+s]=on*H0; T=on*C0; legW['hThigh'+s]=T*P1; legW['hKnee'+s]=T*H1; S_=T*C1; legW['hShin'+s]=S_*P2; legW['hHock'+s]=S_*H2; legW['hFoot'+s]=S_*C2*(1-to); legW['hToe'+s]=S_*C2*to
+    on=fore*side; blade=on*memF*sm(120,165,y_)*.75; up=on*sho; legW['fScap'+s]=np.maximum(0,blade-up*.75); P1,H1,C1=split(el); legW['fUpper'+s]=up*P1; legW['fElb'+s]=up*H1; L1=up*C1; legW['fLower'+s]=L1*(1-wr); legW['fPaw'+s]=L1*wr*(1-tf); legW['fToe'+s]=L1*wr*tf
+tot=sum(legW.values()); W*=np.clip(1-tot,0,1)[:,None]
 Wf=np.zeros((N,len(bones)))
 for j,nm in enumerate(names): Wf[:,idx[nm]]=W[:,j]
+for nm in legW: Wf[:,idx[nm]]=legW[nm]
 log('heat weights')
 # ---------- face weights, by hand
 def give(name,w,frm=('head','neck2')):
