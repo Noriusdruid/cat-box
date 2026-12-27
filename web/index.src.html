@@ -20,6 +20,9 @@ h1{position:fixed;left:26px;top:16px;margin:0;font-size:46px;line-height:1;color
 .sw{width:36px;height:36px;border-radius:50%;border:3px solid rgba(255,243,220,.35)}.sw:hover{transform:scale(1.08)}.sw.on{border-color:var(--sun);box-shadow:0 0 0 3px var(--sun)}
 .chip{padding:8px 12px;border-radius:10px;background:rgba(255,243,220,.13)}.chip:hover{background:rgba(255,243,220,.25)}.chip.on{background:var(--sun);color:var(--ink)}.chip.act{background:var(--mint);color:var(--ink)}
 #foot{display:grid;grid-template-columns:1.5fr 1fr;gap:8px;padding:12px 18px 16px}.big{font-size:19px;height:48px;border-radius:12px;background:var(--red)}.big:hover{filter:brightness(1.1)}#reset{background:rgba(255,243,220,.16)}#open{display:none}
+#go{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) skewX(-9deg);height:58px;padding:0 44px;font-size:28px;z-index:3;box-shadow:0 5px 0 var(--red2),0 10px 22px rgba(0,0,0,.28)}
+#hud{display:none;position:fixed;left:24px;bottom:24px;gap:7px}.pace{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:5px;min-width:84px;height:66px;padding:9px 12px;background:var(--pane);border-radius:10px;transform:skewX(-9deg)}.pace span{font:400 19px/1 "Lilita One",Nunito,sans-serif}.pace kbd{font:700 13px/1 Nunito,sans-serif;color:var(--mint)}.pace.on{background:var(--sun);color:var(--ink)}.pace.on kbd{color:var(--ink)}
+.play #menu,.play #dress,.play #views,.play #open{display:none!important}.play #hud{display:flex}.play #view{cursor:default}.play #go{left:auto;right:24px;top:20px;bottom:auto;transform:skewX(-9deg);height:46px;padding:0 22px;font-size:19px;box-shadow:none}
 #wait{position:fixed;inset:0;display:grid;place-items:center;font-size:20px;color:var(--ink);pointer-events:none}
 @media(max-width:1180px){#bar{left:26px;top:74px}}
 @media(max-width:900px){h1{font-size:34px;left:16px;top:12px}#bar{left:12px;right:12px;top:58px;gap:6px}.set button{padding:9px 10px;font-size:14px}#menu{left:10px;bottom:12px;gap:4px}#groups{width:104px}#groups button{height:38px;font-size:17px;padding-left:11px}#groups button.on{transform:translateX(7px)}#moves{width:158px;height:290px}#moves button{height:38px;font-size:16px;padding:0 9px;gap:7px}
@@ -31,6 +34,7 @@ h1{position:fixed;left:26px;top:16px;margin:0;font-size:46px;line-height:1;color
 <div id="bar"><div class="set" id="views"></div><div class="set" id="times"></div><div class="set" id="speeds"></div></div>
 <nav id="menu"><div id="groups"></div><div id="moves"></div></nav>
 <aside id="dress"><input id="name" maxlength="18" placeholder="Name your stray" aria-label="Name" autocomplete="off"><div id="rows"></div><div id="foot"><button class="big" id="random">Random stray</button><button class="big" id="reset">Reset</button></div></aside>
+<button class="big" id="go">Play</button><div id="hud" aria-label="Controls"></div>
 <button class="big" id="open">Customize</button>
 <script id="cat-data" type="text/plain"><!--CAT--></script>
 <script><!--JS--></script></body></html>

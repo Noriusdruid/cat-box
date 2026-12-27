@@ -33,3 +33,8 @@
 - Compared with Muybridge's cat photos. New front-leg skeleton, joint-angle driven swing, sculpted upper arm and elbow, shoulder blades that rise.
 - Five rounds with review agents plus one re-check of stalk and jump. End result: walk 7, trot 7, sprint 6, jump 6 out of 10, all passed. Stalk 4, not passed.
 - Trot steps are shorter and quicker (0.38 s a step pair), sprint 0.33 s, same speeds. Sheet: `docs/cat-rounds/front-legs.jpg`.
+
+## 2026-12-27, one more round and a movement demo
+- Connor: "Do another round on all of them, and then give me a movement demo please."
+- Round: walk 7, trot 7, sprint 6 (just passed), jump 6 and stalk 5 (both not passed) out of 10, by a fresh review agent. The jump's landing was changed once more after that and only checked by Claude. Sheet: `docs/cat-rounds/front-legs-2.jpg`.
+- By Claude, open to change: "demo" was read as playable. It sits behind the Play button on the cat page and uses the customized cat. No climbing, hanging or wall jump yet, these are the next part of stage 2. Speeds and keys are in DESIGN.

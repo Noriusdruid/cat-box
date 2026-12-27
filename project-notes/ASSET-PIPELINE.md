@@ -21,6 +21,8 @@ One line: trace the drawing into soft shapes, turn them into one clean mesh, com
 | Film of the finished page | `python3 tools/film.py out.jpg walk --view side` |
 | Close-ups | `python3 tools/closeup.py out.jpg jump:.2 sit:1.5` |
 | Move measurements | `python3 tools/audit.py` |
+| The game | `src/game/yard.js` (backyard and what can be stood on), `player.js` (movement), `play.js` (keys, camera) |
+| Game tests | `python3 tools/route.py` tries every jump, `tools/drive.py` films a run from typed keys, `tools/playtest.py` uses the real page with real keys and mouse |
 | Page | `node tools/build.mjs`, photos with `tools/pageshot.py` |
 
 ## Order of work for a new model
@@ -68,6 +70,9 @@ Connor turned down the first set ("almost comically bad", 2026-12-27). It had on
 - Skeleton: upper arm and forearm nearly the same length, wrist about 3 cm above the ground, or the paw can't hang. Joints in `build_cat.py`, `pose.js` (dots) must match.
 - Skin helpers: `fWri` (half-way wrist bone), `fBris` (chest between the arms, lifts a little when an elbow folds up), shoulder blades carry the skin on top of them, `fElb` keeps the elbow pointed.
 - Skin tricks can't make up for a missing shape. The elbow only showed after the upper arm and elbow were sculpted.
+- Low moves (stalk): the elbow's height only depends on the upper arm's angle, so it hides in the belly as soon as the paw is far behind the shoulder. Keep the paws ahead of the body, upper arm not past about -60. Pushing the elbow outward only makes pockets in the skin.
+- After a landing the body keeps going and rolls over the front paws. If it stays behind them the cat looks like it bows.
+- `air` and `land` in `moves.js` are for the game only: `air` follows the height of the jump (0 to 1), `land` starts at the touch of the front paws.
 - Body too low plus chest pointing down makes the chest hang like a bag. Tip the body up a little instead.
 
 ### Reviews by somebody else

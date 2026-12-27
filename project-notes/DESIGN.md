@@ -18,6 +18,10 @@ You are a stray cat with something to prove. A sandbox of parkour, treasure and 
 - Cartoon-athletic: sprint, climb, ledge hang, wall jump, rail and wire running from the start. Double jump and charged pounce come from talents.
 - Climbs what claws would grip: trees, fences, ivy, wood siding, poles. Brick needs ledges, pipes or stairs.
 - Always lands on its feet, no fall damage.
+- Speeds: stalk 0.36, walk 0.72, trot 1.75, sprint 5 m/s. A held jump reaches about 0.95 m, a tapped one less. Steps up to 0.22 m are walked, no jump needed.
+- Forgiving: a jump still counts a moment after leaving an edge or just before landing, the cat hops up the last bit of a ledge, falls are pulled gently onto rails, and it keeps its balance for a moment on a narrow landing.
+- Keys: WASD or arrows, Shift sprint, C stalk, X walk on and off, Space jump, R start again, V slow motion, mouse camera, wheel closer or further. Gamepad: sticks, A jump, right trigger sprint, left trigger stalk.
+- First playground: the guide's backyard. Route: crate, bench, fence, then shed roof or maple branch. Behind the gate is the alley.
 
 ## Combat (Kingdom Hearts 2 feel)
 - Four legs, rears up to strike. Long floaty air combos with finishers, Reaction Commands, magic inside combos.

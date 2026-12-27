@@ -101,7 +101,7 @@ for n in legW:
     if n[:2] in('fS','fU','fE','fL'): legW[n]=legW[n]+(np.clip(fade.solve(ar*legW[n]),0,1)-legW[n])*soft
 tot=sum(legW.values()); full=np.where(fore,1+(1/np.maximum(tot,.2)-1)*sm(272,356,y_)*sm(-6,8,dT-dF),1.)                      # below the chest the leg is all leg again
 for n in legW: legW[n]=legW[n]*full
-bl=.52*sm(74,0,np.hypot((x_-376)*.8,(y_-136)*.9))                                                                      # over the top of the blade the skin rides on it
+bl=.56*sm(88,-8,np.hypot((x_-382)*.74,(y_-138)*.9))                                                                      # over the top of the blade the skin rides on it
 bris=np.where(x_<340,sm(330,290,y_),1.)*np.where(x_<372,sm(230,292,y_),sm(200,274,y_))*np.where(x_<300,sm(236,284,y_),1.)*sm(250,330,x_)*sm(590,372,x_)*.92                                                                 # the chest between the arms gives way when an elbow folds up beside it
 tot=sum(legW.values()); left=np.clip(1-tot,0,1)
 for s,sg in(('L',-1),('R',1)): side=sm(-30,30,v[:,2]*sg); legW['fScap'+s]=legW['fScap'+s]+left*bl*sm(-2,16,v[:,2]*sg); legW['fBris'+s]=left*bris*side

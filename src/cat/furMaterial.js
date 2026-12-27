@@ -62,7 +62,8 @@ export function furMaterial(info) {
     s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\n' + glsl)
       .replace('#include <color_fragment>', `
         vec3 rn=normalize(vNr);float notchE=0.;${notch}
-        float pt;vec3 fc=furBase(vP,rn,pt);float wv=white(vP,rn);float wm=smoothstep(-.45,.45,wv);
+        float pt;vec3 fc=furBase(vP,rn,pt);float wv=white(vP,rn);float wm=smoothstep(-.45,.45,wv);float ap=smoothstep(258.,286.,vP.y)*(1.-smoothstep(322.,352.,vP.y))*smoothstep(308.,334.,vP.x)*(1.-smoothstep(382.,408.,vP.x))*(1.-smoothstep(30.,48.,abs(vP.z)));   // the armpit lies in its own shade
+        
         fc=mix(fc,uWhite,wm);
         bool headR=vP.x<262.&&vP.y<152.;
         vec3 bp=vP+(fbm(vP*.04)-.5)*10.;if(!headR){if(vP.y>286.)bp.y*=.4;else if(onTail(vP))bp.xy=vec2(tailS(vP)*.35,0.);else{bp.x=(vP.x+vP.y*.35)*.42;bp.y=vP.y-vP.x*.12;}}vec4 br=brush(bp,headR?17.:21.);vec4 br2=brush(bp*vec3(.8,1.,1.)+50.,headR?9.:11.);
@@ -76,7 +77,7 @@ export function furMaterial(info) {
         // nose leather, mouth line, mouth inside, lid rims
         vec2 nq=vec2(abs(vP.z),vP.y-116.6);float nz=1.-pow(pow(nq.x/max(1.2,8.6-max(0.,nq.y)*.62),2.6)+pow(abs(nq.y)/(nq.y<0.?4.6:10.),2.6),1./2.6);nz=min(nz,(175.5-vP.x)*.5);float nw=aa(nz*5.);
         vec3 nc=uNose*(1.06-.5*smoothstep(118.2,120.2,vP.y)*(1.-smoothstep(1.2,3.6,abs(vP.z))*.15));nc*=mix(1.,.35,smoothstep(2.6,1.2,length(vec2(vP.y-119.2,(abs(vP.z)-5.4)*.62))));fc=mix(fc,nc,nw);
-        float ph=smoothstep(.95,.3,abs(vP.z))*smoothstep(124.,126.,vP.y)*smoothstep(137.,134.,vP.y)*step(vP.x,181.);fc*=1.-.72*ph;
+        float ph=smoothstep(.95,.3,abs(vP.z))*smoothstep(124.,126.,vP.y)*smoothstep(137.,134.,vP.y)*step(vP.x,181.);fc*=1.-.72*ph;fc*=1.-.5*ap;
         // dots the whiskers grow from
         if(headR&&vP.x<196.&&vP.y>117.&&vP.y<132.&&abs(vP.z)>9.){vec2 w=vec2(vP.x-176.,(vP.y-121.5));w.x/=5.;w.y/=3.6;vec2 fw=fract(w)-.5;float dt=smoothstep(.2,.1,length(fw*vec2(1.25,1.)));fc*=1.-.35*dt*step(0.,w.x)*step(w.x,3.);}
         fc=mix(fc,mix(mix(vec3(.045,.022,.024),fc*.55,smoothstep(188.,196.,vP.x)),vec3(.30,.07,.07)*(.2+.9*vMask.r),uJaw),smoothstep(.45,.7,vMask.b));
