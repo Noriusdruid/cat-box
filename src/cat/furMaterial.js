@@ -5,7 +5,7 @@ export const S = 0.25 / 317, X0 = 512, G = 447;
 const BIB = [[112, 24], [141, 25], [150, 20], [165, 16], [180, 26], [205, 31], [225, 29], [240, 25], [260, 19], [280, 13], [300, 11], [330, 9]];
 const glsl = /* glsl */`
 uniform vec3 uBase,uDark,uLight,uPatch,uWhite,uNose,uPad,uEarIn,uScarC;
-uniform int uPattern; uniform vec4 uMarkA; uniform vec4 uMarkB; uniform float uSock,uSeed,uPaint,uRim; uniform vec4 uNotch[6];uniform mat3 uEarM;uniform vec3 uEarO; uniform vec4 uScar[8]; uniform vec4 uScarB[8];
+uniform int uPattern; uniform vec4 uMarkA; uniform vec4 uMarkB; uniform float uJaw,uSock,uSeed,uPaint,uRim; uniform vec4 uNotch[6];uniform mat3 uEarM;uniform vec3 uEarO; uniform vec4 uScar[8]; uniform vec4 uScarB[8];
 varying vec3 vP; varying vec4 vMask; varying vec3 vNr;
 float h1(float n){return fract(sin(n*91.345+uSeed)*47453.5453);} float h3(vec3 p){return fract(sin(dot(p,vec3(127.1,311.7,74.7))+uSeed)*43758.5453);}
 float vn(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x),mix(h3(i+vec3(0,1,1)),h3(i+vec3(1,1,1)),f.x),f.y),f.z);}
@@ -15,6 +15,7 @@ vec4 brush(vec3 p,float s){p/=s;vec3 i=floor(p),f=p-i;float b=9.;vec3 id=vec3(0.
   return vec4(vec3(h3(id+3.),h3(id+5.),h3(id+11.))*2.-1.,h3(id+23.)*2.-1.);}                                  // broad flat brush planes
 float bibW(float y){${BIB.slice(1).map((b, i) => `if(y<${b[0].toFixed(1)})return mix(${BIB[i][1].toFixed(1)},${b[1].toFixed(1)},clamp((y-${BIB[i][0].toFixed(1)})/${(b[0] - BIB[i][0]).toFixed(1)},0.,1.));`).join('')}return 9.;}
 float aa(float d){float w=max(fwidth(d),.0001)*.75;return smoothstep(-w,w,d);}
+vec4 earK(float s){if(s<-1.0)return mix(vec4(1.0,9.0,5.0,0.),vec4(-4.0,18.0,11.5,0.),clamp((s+4.0)/3.0,0.,1.));if(s<5.0)return mix(vec4(-4.0,18.0,11.5,0.),vec4(-9.5,28.0,17.0,0.),clamp((s+1.0)/6.0,0.,1.));if(s<14.0)return mix(vec4(-9.5,28.0,17.0,0.),vec4(-13.0,32.0,19.4,0.),clamp((s-5.0)/9.0,0.,1.));if(s<26.0)return mix(vec4(-13.0,32.0,19.4,0.),vec4(-11.8,29.0,16.8,0.),clamp((s-14.0)/12.0,0.,1.));if(s<38.0)return mix(vec4(-11.8,29.0,16.8,0.),vec4(-7.8,22.0,12.2,0.),clamp((s-26.0)/12.0,0.,1.));if(s<47.0)return mix(vec4(-7.8,22.0,12.2,0.),vec4(-4.2,15.0,8.1,0.),clamp((s-38.0)/9.0,0.,1.));if(s<53.0)return mix(vec4(-4.2,15.0,8.1,0.),vec4(-1.6,10.0,4.7,0.),clamp((s-47.0)/6.0,0.,1.));if(s<57.0)return mix(vec4(-1.6,10.0,4.7,0.),vec4(0.4,6.0,1.6,0.),clamp((s-53.0)/4.0,0.,1.));return vec4(.4,6.,1.,0.);}
 float legF(vec3 p){return smoothstep(286.,300.,p.y);}
 float tailS(vec3 p){return dot(p-vec3(666.,165.,0.),vec3(.7986,.6018,0.));}
 float white(vec3 p,vec3 n){ // >0 = white
@@ -47,7 +48,7 @@ vec3 furBase(vec3 p,vec3 n,out float patchy){
 export function furMaterial(info) {
   const ef = info.earFrame;
   const u = { uBase: { value: new THREE.Color() }, uDark: { value: new THREE.Color() }, uLight: { value: new THREE.Color() }, uPatch: { value: new THREE.Color() }, uWhite: { value: new THREE.Color() }, uNose: { value: new THREE.Color() }, uPad: { value: new THREE.Color() }, uEarIn: { value: new THREE.Color() }, uScarC: { value: new THREE.Color('#c98d86') },
-    uPattern: { value: 0 }, uMarkA: { value: new THREE.Vector4() }, uMarkB: { value: new THREE.Vector4() }, uSock: { value: 0 }, uSeed: { value: 1 }, uEarM: { value: new THREE.Matrix3().set(...ef[1], ...ef[2], ...ef[3]) }, uEarO: { value: new THREE.Vector3(...ef[0]) }, uPaint: { value: 1 }, uRim: { value: 1 },
+    uPattern: { value: 0 }, uMarkA: { value: new THREE.Vector4() }, uMarkB: { value: new THREE.Vector4() }, uSock: { value: 0 }, uJaw: { value: 0 }, uSeed: { value: 1 }, uEarM: { value: new THREE.Matrix3().set(...ef[1], ...ef[2], ...ef[3]) }, uEarO: { value: new THREE.Vector3(...ef[0]) }, uPaint: { value: 1 }, uRim: { value: 1 },
     uNotch: { value: [...Array(6)].map(() => new THREE.Vector4(0, 0, 0, 0)) }, uScar: { value: [...Array(8)].map(() => new THREE.Vector4(0, 0, 0, 0)) }, uScarB: { value: [...Array(8)].map(() => new THREE.Vector4(0, 0, 0, 0)) } };
   const m = new THREE.MeshStandardMaterial({ roughness: 0.82, metalness: 0, side: THREE.DoubleSide, shadowSide: THREE.FrontSide });
   m.userData.u = u;
@@ -68,14 +69,15 @@ export function furMaterial(info) {
         float st=vn(vec3(vP.x*.10,vP.y*.55,vP.z*.55))*.5+vn(vec3(vP.x*.6,vP.y*.13,vP.z*.6))*.5;fc*=1.+(st-.5)*.16;                                      // fine hair direction
         if(headR){vec3 ed=vec3(vP.xy,abs(vP.z))-vec3(205.6,94.6,20.6);float er=length(ed);float cr=smoothstep(21.,15.5,er)*smoothstep(1.,7.,ed.y+ed.x*.0);fc*=1.+.42*cr*(1.-wm)*(1.-smoothstep(.1,.4,lum));}
         // inside of the ear, with pale hairs from the front edge
-        float ei=smoothstep(.35,.62,vMask.g)*smoothstep(-3.,3.,dot(uEarM[0]*0.+vec3(uEarM[0][0],uEarM[1][0],uEarM[2][0]),vec3(vP.xy,abs(vP.z))-uEarO));if(ei>0.){vec3 el=uEarM*(vec3(vP.xy,abs(vP.z))-uEarO);float edge=mix(18.5,3.5,clamp(el.x/50.,0.,1.));vec3 ec=uEarIn*(.74+.4*smoothstep(-2.,30.,el.x))*(1.-.22*smoothstep(.55,1.,abs(el.z)/edge));float hs=0.;for(int k=0;k<2;k++){float kk=float(k);float c=(el.x*.92+el.z*(.42+.16*kk))/(2.5+.9*kk)+kk*13.;float id=floor(c),f=abs(2.*(c-id)-1.);float ln=(9.+15.*h1(id+kk*40.))*smoothstep(44.,16.,el.x)*smoothstep(-6.,2.,el.x);float dd=(edge-el.z)/max(ln,.01);hs=max(hs,(1.-smoothstep(.35,.8,f/(1.02-clamp(dd,0.,1.))))*step(dd,1.)*(.55+.45*h1(id+3.)));}ec=mix(ec,mix(uWhite,uEarIn,.25),hs*.62);fc=mix(fc,ec,ei);}
+        float ei=0.;vec3 el=uEarM*(vec3(vP.xy,abs(vP.z))-uEarO);float ew=(fwidth(el.y)+fwidth(el.z))*.7;if(headR&&vP.y<84.&&el.x>-5.&&abs(el.z)<30.&&el.y>-30.&&el.y<34.){vec4 k=earK(el.x);vec2 q=vec2((el.y-.5*(k.x+k.y))/max(.5,.5*(k.y-k.x)),el.z/max(.5,k.z));float r=length(q);float fw=clamp(ew/max(2.,k.z),.004,.3);ei=smoothstep(1.06+fw,1.06-fw,r)*step(-3.4,el.x);}
+        if(ei>0.){float edge=max(3.,earK(el.x).z);vec3 ec=uEarIn*(.74+.4*smoothstep(-2.,30.,el.x))*(1.-.22*smoothstep(.55,1.,abs(el.z)/edge));float hs=0.;for(int k=0;k<2;k++){float kk=float(k);float c=(el.x*.92+el.z*(.42+.16*kk))/(2.5+.9*kk)+kk*13.;float id=floor(c),f=abs(2.*(c-id)-1.);float ln=(9.+15.*h1(id+kk*40.))*smoothstep(44.,16.,el.x)*smoothstep(-6.,2.,el.x);float dd=(edge-el.z)/max(ln,.01);hs=max(hs,(1.-smoothstep(.35,.8,f/(1.02-clamp(dd,0.,1.))))*step(dd,1.)*(.55+.45*h1(id+3.)));}ec=mix(ec,mix(uWhite,uEarIn,.25),hs*.62);fc=mix(fc,ec,ei);}
         // nose leather, mouth line, mouth inside, lid rims
         vec2 nq=vec2(abs(vP.z),vP.y-116.6);float nz=1.-pow(pow(nq.x/max(1.2,8.6-max(0.,nq.y)*.62),2.6)+pow(abs(nq.y)/(nq.y<0.?4.6:10.),2.6),1./2.6);nz=min(nz,(175.5-vP.x)*.5);float nw=aa(nz*5.);
         vec3 nc=uNose*(1.06-.5*smoothstep(118.2,120.2,vP.y)*(1.-smoothstep(1.2,3.6,abs(vP.z))*.15));nc*=mix(1.,.35,smoothstep(2.6,1.2,length(vec2(vP.y-119.2,(abs(vP.z)-5.4)*.62))));fc=mix(fc,nc,nw);
         float ph=smoothstep(.95,.3,abs(vP.z))*smoothstep(124.,126.,vP.y)*smoothstep(137.,134.,vP.y)*step(vP.x,181.);fc*=1.-.72*ph;
         // dots the whiskers grow from
         if(headR&&vP.x<196.&&vP.y>117.&&vP.y<132.&&abs(vP.z)>9.){vec2 w=vec2(vP.x-176.,(vP.y-121.5));w.x/=5.;w.y/=3.6;vec2 fw=fract(w)-.5;float dt=smoothstep(.2,.1,length(fw*vec2(1.25,1.)));fc*=1.-.35*dt*step(0.,w.x)*step(w.x,3.);}
-        fc=mix(fc,vec3(.26,.06,.06)*(.12+.95*vMask.r),smoothstep(.4,.7,vMask.b));
+        fc=mix(fc,mix(vec3(.045,.022,.024),vec3(.30,.07,.07)*(.2+.9*vMask.r),uJaw),smoothstep(.45,.7,vMask.b));
         fc=mix(fc,vec3(.011,.009,.013),smoothstep(.12,.5,vMask.a));
         // paw pads
         if(vP.y>439.5&&rn.y>.45){bool f=vP.x<450.;vec2 c=f?vec2(329.,25.5):vec2(697.,37.5);vec2 q=vec2(vP.x-c.x,abs(vP.z)-c.y);float d=1.-length((q-vec2(3.,0.))/vec2(8.6,8.4));for(int i=0;i<4;i++){float fi=float(i)-1.5;float ab=abs(fi);d=max(d,1.-length((q-vec2(-14.+(ab>1.?4.2:0.),fi*8.9))/vec2(4.6,3.5)));}fc=mix(fc,uPad,aa(d*5.));}

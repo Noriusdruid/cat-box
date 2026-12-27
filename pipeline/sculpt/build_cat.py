@@ -6,7 +6,8 @@ S=.25/317; X0=512.                                   # 25 cm at the shoulder
 def G2(p): p=np.asarray(p,float); return np.stack([-p[...,2],G-p[...,1],X0-p[...,0]],-1)*S      # drawing -> game (Y up, +Z forward, +X = cat's left)
 def GN(n): return np.stack([-n[...,2],-n[...,1],-n[...,0]],-1)
 T0=time.time(); log=lambda *a:print('%5.1fs'%(time.time()-T0),*a)
-TRIS=int(sys.argv[1]) if len(sys.argv)>1 else 19000
+TRIS=int(sys.argv[1]) if len(sys.argv)>1 else 24000
+EDGE=8.2
 # ---------- skeleton (drawing dots, z>0 side; mirrored below)
 t=TAIL; tp=lambda s:tuple(np.array(t['b'])+np.array(t['d'])*s)
 C=[('root',None,(X0,G,0)),('hips','root',(622,168,0)),('spine1','hips',(560,166,0)),('spine2','spine1',(490,172,0)),('chest','spine2',(415,178,0)),('neck1','chest',(332,176,0)),('neck2','neck1',(292,136,0)),('head','neck2',(256,102,0)),('jaw','head',JAW['h'])]
@@ -27,24 +28,32 @@ for s in 'LR':
     SEG['fScap'+s]=[(BP['fScap'+s],BP['fUpper'+s])];SEG['fUpper'+s]=[(BP['fUpper'+s],BP['fLower'+s])];SEG['fLower'+s]=[(BP['fLower'+s],BP['fPaw'+s])];SEG['fPaw'+s]=[(BP['fPaw'+s],BP['fToe'+s])];SEG['fToe'+s]=[(BP['fToe'+s],z((308,438,25.5)))]
     SEG['hThigh'+s]=[(BP['hThigh'+s],BP['hShin'+s])];SEG['hShin'+s]=[(BP['hShin'+s],BP['hFoot'+s])];SEG['hFoot'+s]=[(BP['hFoot'+s],BP['hToe'+s])];SEG['hToe'+s]=[(BP['hToe'+s],z((676,439,37)))]
 # ---------- surface
-build().load(); v,q=mesh((155,5,-78),(962,455,78),.85); f=np.vstack([q[:,[0,1,2]],q[:,[0,2,3]]]); log('dense',len(v),'verts')
-import scipy.sparse.csgraph as cg
-n,l=cg.connected_components(sp.coo_matrix((np.ones(len(f)*2),(np.r_[f[:,0],f[:,1]],np.r_[f[:,1],f[:,2]])),(len(v),)*2)); k=np.bincount(l).argmax(); keep=l==k; mp=np.cumsum(keep)-1; f=mp[f[keep[f[:,0]]]]; v=v[keep]
-v,_=project(v,2)
-import pymeshlab
-w=np.ones(len(v)); hd=np.exp(-np.clip(v[:,0]-250,0,None)/14)*(v[:,1]<152)
-def near(c,r,s): return np.exp(-np.clip(np.linalg.norm(np.stack([v[:,0],v[:,1],np.abs(v[:,2])],1)-c,axis=1)-r,0,None)/s)
-w=1+6*hd+22*near(np.array(EYE['c']),16,5)+16*near(np.array((184,128,6.)),20,7)+5*near(np.array((325,436,26.)),20,8)+5*near(np.array((692,438,37.)),20,8)
-m=pymeshlab.MeshSet(verbose=False); m.add_mesh(pymeshlab.Mesh(v.astype(float),f,v_scalar_array=w))
-m.meshing_decimation_quadric_edge_collapse(targetfacenum=TRIS,qualitythr=.6,qualityweight=True,preservenormal=True,planarquadric=True,planarweight=.004,optimalplacement=True)
-M=m.current_mesh(); v=M.vertex_matrix(); f=M.face_matrix(); v,nr=project(v,3); log('game mesh',len(v),'verts',len(f),'tris')
+import hashlib; key=hashlib.md5((open(H+'/cat.py').read()+open(H+'/sdf.c').read()+open(H+'/kit.py').read()+str((TRIS,EDGE))).encode()).hexdigest()[:10]; cache=os.path.join(H,'../../work/surface_%s.npz'%key)
+if os.path.exists(cache): z_=np.load(cache); v,f,nr=z_['v'],z_['f'],z_['nr']; build().load(); log('surface from cache')
+else:
+    build().load(); v,q=mesh((155,5,-78),(962,455,78),.85); f=np.vstack([q[:,[0,1,2]],q[:,[0,2,3]]]); log('dense',len(v),'verts')
+    import scipy.sparse.csgraph as cg
+    n,l=cg.connected_components(sp.coo_matrix((np.ones(len(f)*2),(np.r_[f[:,0],f[:,1]],np.r_[f[:,1],f[:,2]])),(len(v),)*2)); k=np.bincount(l).argmax(); keep=l==k; mp=np.cumsum(keep)-1; f=mp[f[keep[f[:,0]]]]; v=v[keep]
+    v,_=project(v,2)
+    import pymeshlab
+    w=np.ones(len(v)); hd=np.exp(-np.clip(v[:,0]-250,0,None)/14)*(v[:,1]<152)
+    def near(c,r,s): return np.exp(-np.clip(np.linalg.norm(np.stack([v[:,0],v[:,1],np.abs(v[:,2])],1)-c,axis=1)-r,0,None)/s)
+    w=1+6*hd+22*near(np.array(EYE['c']),16,5)+16*near(np.array((184,128,6.)),20,7)+5*near(np.array((325,436,26.)),20,8)+5*near(np.array((692,438,37.)),20,8)
+    m=pymeshlab.MeshSet(verbose=False); m.add_mesh(pymeshlab.Mesh(v.astype(float),f,v_scalar_array=w))
+    m.meshing_decimation_quadric_edge_collapse(targetfacenum=TRIS,qualitythr=.6,qualityweight=True,preservenormal=True,planarquadric=True,planarweight=.004,optimalplacement=True)
+    # even triangles on everything that bends (trunk, legs, tail); the face keeps its detail
+    m.compute_selection_by_condition_per_vertex(condselect='((x>268)||(y>158))&&(y<418)'); m.compute_selection_transfer_vertex_to_face(inclusive=True)
+    m.meshing_isotropic_explicit_remeshing(iterations=10,targetlen=pymeshlab.PureValue(EDGE),selectedonly=True,checksurfdist=False,featuredeg=80)
+    M=m.current_mesh(); v=M.vertex_matrix(); f=M.face_matrix(); v,nr=project(v,3); bodyq=(v[f].mean(1)[:,0]>268)|(v[f].mean(1)[:,1]>158); log('game mesh',len(v),'verts',len(f),'tris,',int(bodyq.sum()),'on the body, off the sculpt by at most %.2f dots'%np.abs(dist(v)).max())
+    os.makedirs(os.path.dirname(cache),exist_ok=True); np.savez(cache,v=v,f=f,nr=nr)
 fn=np.cross(v[f[:,1]]-v[f[:,0]],v[f[:,2]]-v[f[:,0]]); flip=(fn*nr[f].mean(1)).sum(1).mean()<0
 if flip: f=f[:,[0,2,1]]
 # hidden inside of the eye sockets
 for sg in(1,-1):
     c=np.array(EYE['c'])*(1,1,sg); g=np.array([-.88,.02,.47*sg]); g/=np.linalg.norm(g); r=v-c; ins=(np.linalg.norm(r,axis=1)<EYE['R']+1.6)&(r@g<EYE['R']*.35); f=f[~ins[f].all(1)]
 u,inv=np.unique(f,return_inverse=True); v,nr=v[u],nr[u]; f=inv.reshape(-1,3); az=np.abs(v[:,2]); va=np.stack([v[:,0],v[:,1],az],1); N=len(v)
-# ---------- weights: bone heat on the surface
+# ---------- weights: bone heat on the surface, trunk and legs apart
+sm=lambda a,b,x:(lambda t:t*t*(3-2*t))(np.clip((x-a)/(b-a),0,1))
 def segd(p,a,b): a=np.array(a,float);b=np.array(b,float);d=b-a;t=np.clip(((p-a)@d)/(d@d),0,1);c=a+t[:,None]*d;return np.linalg.norm(p-c,axis=1),c
 names=list(SEG); Dm=np.zeros((N,len(names))); 
 for j,nm in enumerate(names):
@@ -65,13 +74,23 @@ def lap():
     A=sp.coo_matrix((np.concatenate(W),(np.concatenate(I),np.concatenate(Jx))),(N,N)).tocsr(); return sp.diags(np.asarray(A.sum(1)).ravel())-A
 Lp=lap(); ar=np.zeros(N); a3=np.linalg.norm(np.cross(v[f[:,1]]-v[f[:,0]],v[f[:,2]]-v[f[:,0]]),axis=1)/6
 for i in range(3): np.add.at(ar,f[:,i],a3)
-mn=Dm.min(1); P=(Dm<=mn[:,None]*1.02+.05).astype(float); P/=P.sum(1,keepdims=True); Hh=ar*.55/np.maximum(mn,3)**2
-sv=sl.splu((Lp+sp.diags(Hh)).tocsc()); W=np.maximum(0,sv.solve(P*Hh[:,None])); W/=W.sum(1,keepdims=True)
+def heat(cols,k):
+    D=Dm[:,cols]; mn=D.min(1); P=(D<=mn[:,None]*1.02+.05).astype(float); P/=P.sum(1,keepdims=True); h=ar*k/np.maximum(mn,3)**2
+    W=np.maximum(0,sl.splu((Lp+sp.diags(h)).tocsc()).solve(P*h[:,None])); return W/W.sum(1,keepdims=True)
+W=np.zeros((N,len(names))); leg=[j for j,n in enumerate(names) if n[-1] in 'LR' and n[0] in 'fh' and n[1].isupper()]; tr=[j for j in range(len(names)) if j not in leg]
+W[:,tr]=heat(tr,.12); va32=va.astype(np.float32)
+def only(fn): q=Prog(); fn(q); q.load(); return dist(va32)
+dT=only(trunk); dF=only(lambda q:foreleg(q,0,16)); dH=only(lambda q:hindleg(q,0)); build().load()
+for pre,dl,wd in(('f',dF,13.),('h',dH,15.)):              # how much a point belongs to a leg: is it nearer the leg's own shape or the trunk's
+    mem=np.where(va[:,1]>300,1.,sm(-wd,wd,dT-dl)*sm(26,6,dl)); 
+    if pre=='h': mem*=sm(664,640,va[:,0]+np.maximum(0,190-va[:,1])*.6)*0+1
+    for s,sg in(('L',-1),('R',1)):
+        c=[j for j in leg if names[j][0]==pre and names[j][-1]==s]; on=mem*((v[:,0]<470) if pre=='f' else (v[:,0]>=470))*sm(-7,7,v[:,2]*sg)*(va[:,0]<720 if pre=='h' else 1)
+        W*=(1-on)[:,None]; W[:,c]+=heat(c,.35)*on[:,None]
 Wf=np.zeros((N,len(bones)))
 for j,nm in enumerate(names): Wf[:,idx[nm]]=W[:,j]
 log('heat weights')
 # ---------- face weights, by hand
-sm=lambda a,b,x:(lambda t:t*t*(3-2*t))(np.clip((x-a)/(b-a),0,1))
 def give(name,w,frm=('head','neck2')):
     """move weight w (0..1) from the listed bones to 'name'"""
     tot=sum(Wf[:,idx[b]] for b in frm); 
@@ -104,7 +123,9 @@ for s,sg in(('L',-1),('R',1)):
     give('brow'+s,bw*on*.9); give('lidU'+s,lu*on,('head','brow'+s)); give('lidD'+s,ld*on,('head','brow'+s)); give('lip'+s,lipw*on*sm(0,3,az)+0*az)
 # only root of neighbours smoothing on the body
 body=~((v[:,0]<250)&(v[:,1]<150)); 
-for _ in range(2): Ws=Adj@Wf; Wf=np.where(body[:,None],.5*Wf+.5*Ws,Wf)
+torso=(sm(300,275,v[:,1])*sm(262,300,v[:,0])*sm(720,690,v[:,0]))[:,None]          # broad soft blends on the trunk, haunch and shoulder; crisp on the legs
+for it in range(9): Ws=Adj@Wf; a_=np.where(body[:,None],(.5 if it<3 else .5*torso),0); Wf=Wf*(1-a_)+Ws*a_
+five=np.sort(Wf,axis=1)[:,-5][:,None]; Wf=np.maximum(0,Wf-five)                 # at most four bones each, without a jump between neighbours
 o=np.argsort(-Wf,axis=1)[:,:4]; w4=np.take_along_axis(Wf,o,1); w4/=w4.sum(1,keepdims=True)
 # ---------- painted masks: r=shade, g=inner ear, b=mouth inside, a=lid rim
 ao=np.ones(N)
