@@ -18,7 +18,8 @@ One line: trace the drawing into soft shapes, turn them into one clean mesh, com
 | Poses, moves, leg solver, blending | `src/cat/pose.js`, `moves.js`, `rig.js`, `anim.js` |
 | Clay preview (seconds) | `python3 pipeline/sculpt/preview.py out.png turn|face|angles` |
 | Review sheets (real look) | `python3 tools/review.py turn|face|poses|angles out.jpg` |
-| Animation strips | `python3 tools/strip.py out.jpg walk jump --n 8` |
+| Film of the finished page | `python3 tools/film.py out.jpg walk --view side` |
+| Close-ups | `python3 tools/closeup.py out.jpg jump:.2 sit:1.5` |
 | Move measurements | `python3 tools/audit.py` |
 | Page | `node tools/build.mjs`, photos with `tools/pageshot.py` |
 
@@ -29,10 +30,10 @@ One line: trace the drawing into soft shapes, turn them into one clean mesh, com
 4. Clay preview next to the drawing after every change. Print how well the outlines overlap.
 5. Build the mesh, look at it in the real light, write a numbered list of differences, fix, repeat. The cat took four rounds plus a pose round. Pictures are in `docs/cat-rounds/`.
 6. Pose it like the pose page and pull the faces of the expression page. Most weight mistakes only show there.
-7. Animate, look at strips from the side, run the audit, then look at it inside the page.
+7. Animate as described under Animation below.
 
 ## What went wrong once
-- Weights: solve trunk and legs apart, decide by which shape a point is nearer to. The top of the haunch stays with the hips, or the thigh pops out over the back.
+- Weights: worked out joint by joint, not by nearest bone. The thigh takes over gradually along the thigh bone. Holding the whole haunch to the hips leaves a flap behind.
 - More than four bones on a point, cut off hard, crumples the skin. Subtract the fifth largest weight from all of them first.
 - Long thin triangles fold badly. Even triangles on everything that bends, extra detail on the face only.
 - Normals come from the sculpt, not from the triangles.
@@ -41,11 +42,23 @@ One line: trace the drawing into soft shapes, turn them into one clean mesh, com
 - Two materials that patch the same shader differently need their own `customProgramCacheKey`.
 - In patterns, an area without stripes must be clearly negative, not zero, or the edge tufts draw hairlines all over it.
 
-## Animation rules
-- The paws decide. On the ground a paw moves back exactly as fast as the cat moves forward (audit: under 2 % slip).
-- The head stays level, the spine does the work. Front paws land first.
-- Fast blow, held pose. A new move starts at once and the rest of the old one fades.
-- The game owns timing and distance. `rx, ry, rz` in a pose are for the showroom only.
+## Animation
+Connor turned down the first set ("almost comically bad", 2026-12-27). It had only been looked at as rows of thumbnails on a test bench. How it's done since:
+
+1. **Skin before motion.** Pose the extremes (deep crouch, full stretch, leg far forward, leg far back) and look at them close up with `tools/closeup.py`. No flaps, folds, tears or stretched toes. Only then animate.
+2. **Real numbers.** Look up how the animal moves and compare: `tools/legs.py walk`. For a walking cat the thigh stays 9 to 52 degrees ahead of vertical, knee 67 to 108, ankle 70 to 115, and nothing locks straight.
+3. **Film the finished page**, not the test bench: `tools/film.py out.jpg walk`. At least 480 dots wide per picture, 8 to 12 pictures over the move, from the side and from the front quarter. The page adds blending, tail lag and ground speed, and faults hide there.
+4. **Measure jerks** with `tools/audit.py`: slip under 0.1 cm a picture, nothing far under the floor, no joint that jumps between two pictures except at the moment of a hit.
+5. Only moves that passed all four go into the menu.
+
+### How it works
+- Legs: the paw's place decides everything. The hind ankle opens with the knee and the front paw follows the forearm, so each distance from hip to paw has exactly one leg shape (`rig.js`, `chain`). Never search for a pose, it jumps between answers.
+- Legs ease out before they lock (`d0`, `d1`). The shoulder blade slides and turns with its leg.
+- Half-way bones at hip, knee, hock and elbow keep the skin round.
+- `flow()` plays key poses as one motion with the speed carried through each key. Easing in and out of every key looks like a robot. `'stop'` rests, `'hit'` lands a blow.
+- Actions are written in world places, paws planted until they push off. `travel()` hands the distance to the game as `rz` and `ry`.
+- Swing paths must not overshoot, or the leg hangs at full stretch and snaps back.
+- The tail trails gently. It never whips.
 
 ## New cats, new animals
 - A new look is a line in `looks.js`. A new collar or tail likewise.

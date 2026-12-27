@@ -15,9 +15,9 @@ def angles(s,**k):
 def poses(s):
     P=cv2.imread('reference/cat-poses.png'); k=1/1.409; out=[]
     #       crop in the drawing (x0,y0,x1,y1), ground line y, drawing x that is rest x=512, move, time
-    for nm,(x0,y0,x1,y1),gy,ox,mv,t in(('walk',(130,0,690,340),308,389,'walk',WALK_T),('stalk',(790,120,1500,340),302,1040,'stalk',STALK_T),('crouch',(130,340,690,660),622,330,'KP.crouch',0),('leap',(720,330,1470,660),622,1010,'KP.leap',0),('land',(130,650,690,1000),975,330,'KP.reach',0),('rail',(790,650,1500,1000),930,1060,'rail',RAIL_T)):
+    for nm,(x0,y0,x1,y1),gy,ox,mv,t in(('walk',(130,0,690,340),308,389,'walk',WALK_T),('stalk',(790,120,1500,340),302,1040,'stalk',STALK_T),('crouch',(130,340,690,660),622,330,'jump',.2),('leap',(720,330,1470,660),622,1010,'sprint',.13),('land',(130,650,690,1000),975,330,'jump',.70)):
         W,H=x1-x0,y1-y0; a=s.shot(w=W,h=H,dots=1.409,c=pt(512+((x0+x1)/2-ox)*1.409,447-(gy-(y0+y1)/2)*1.409),d=[1,0,0],**({'raw':mv[3:]} if mv.startswith('KP') else dict(pose=mv,t=t))); r=np.vstack([P[y0:y1,x0:x1],a]); r=cv2.resize(r,(620,int(r.shape[0]*620/r.shape[1]))); out.append(r)
-    h=max(o.shape[0] for o in out); out=[cv2.copyMakeBorder(o,0,h-o.shape[0],0,0,cv2.BORDER_CONSTANT,value=(200,200,200)) for o in out]; return np.vstack([np.hstack(out[:3]),np.hstack(out[3:])])
-WALK_T,STALK_T,RAIL_T=.74*.55,1.35*.22,.92*.1
+    h=max(o.shape[0] for o in out); out=[cv2.copyMakeBorder(o,0,h-o.shape[0],0,0,cv2.BORDER_CONSTANT,value=(200,200,200)) for o in out]; out+=[np.full_like(out[0],200)]*(-len(out)%3); return np.vstack([np.hstack(out[:3]),np.hstack(out[3:])])
+WALK_T,STALK_T=.70*.55,1.5*.2
 if __name__=='__main__':
     with Stage() as s: cv2.imwrite(sys.argv[2],globals()[sys.argv[1]](s))

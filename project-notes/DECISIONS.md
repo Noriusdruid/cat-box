@@ -23,3 +23,7 @@
 - The guide's written sizes fit when the length is measured along the back, so the drawing's proportions were kept at 25 cm shoulder height.
 - Moves are made in code from key poses, so they stay snappy and the game can own the timing. They run on named bones and can be exported for Godot.
 - Look: diner red, mint, cream and yellow, slanted command menu, Lilita One and Nunito.
+
+## 2026-12-27, animations redone
+- Connor: "almost comically bad. Not a single one is good." The first set was thrown out, not patched.
+- New leg skin, new leg solver, continuous motion, 15 moves instead of 27. A move only goes in the menu once it was filmed on the page at full size.
