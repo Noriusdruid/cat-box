@@ -23,7 +23,7 @@ float white(vec3 p,vec3 n){ // >0 = white
   float az=abs(p.z),w=-9.;
   float t=tooth(az*.85-p.y*.45+vn(p*.16)*3.,2.3)*(.25+.55*vn(p*.13+4.))+tooth(az*.7-p.y*.6+vn(p*.1)*4.,6.1)*.42;
   if(uMarkA.x>.5){vec3 q=(p-vec3(172.,125.5,0.))/vec3(20.,19.5,23.);float m=1.-length(q);m=max(m*18.,(5.2-az*1.15)-max(0.,112.-p.y)*.9-max(0.,p.x-192.)*3.);w=max(w,m+(tooth(atan(p.y-118.,p.x-150.)*34.,1.7)*1.5+vn(p*.35)*1.6-1.3));}      // muzzle
-  if(uMarkA.y>.5&&p.y>128.){float front=(p.y<300.?1.:0.);float lim=p.y<172.?mix(222.,300.,clamp((p.y-136.)/36.,0.,1.)):400.;float m=bibW(p.y)-az+t*4.6-1.8;m=min(m,(lim-p.x)*.8);if(p.x>345.)m=-9.;w=max(w,min(m,p.y-128.));}          // throat and bib
+  if(uMarkA.y>.5&&p.y>128.){float front=(p.y<300.?1.:0.);float lim=p.y<172.?mix(222.,300.,clamp((p.y-136.)/36.,0.,1.)):400.;float m=bibW(p.y)-az+t*4.6-1.8;m=min(m,(lim-p.x)*.8);if(p.x>345.||p.y>301.)m=-9.;w=max(w,min(m,p.y-128.));}          // throat and bib
   if(uMarkA.z>.5){float m=min(min(p.y-(269.+max(0.,p.x-380.)*.11)+t*3.,430.-p.x+20.+tooth(p.z,5.)*8.),34.-az);if(p.x>330.&&p.y<300.&&n.y>.2)w=max(w,m);}                                                                 // belly
   if(uMarkA.w>.5&&onTail(p)){float s=tailS(p);w=max(w,s-(280.+uMarkB.x)+tooth(atan(p.z,p.y-165.-s*.6018)*9.,3.4)*9.-4.);}                                                                                                      // tail tip
   if(uSock>0.){float hi=p.x<450.?uSock:uSock*1.15;w=max(w,p.y-(447.-hi)-3.+tooth(atan(p.z*sign(p.z)-(p.x<450.?25.5:36.),p.x-(p.x<450.?337.:704.))*11.,1.3)*3.4+vn(p*.3)*3.4);}                                                   // socks

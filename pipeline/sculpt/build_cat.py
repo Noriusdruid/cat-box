@@ -83,7 +83,7 @@ def only(fn): q=Prog(); fn(q); q.load(); return dist(va32)
 dT=only(trunk); dF=only(lambda q:foreleg(q,0,16)); dH=only(lambda q:hindleg(q,0)); build().load()
 for pre,dl,wd in(('f',dF,13.),('h',dH,15.)):              # how much a point belongs to a leg: is it nearer the leg's own shape or the trunk's
     mem=np.where(va[:,1]>300,1.,sm(-wd,wd,dT-dl)*sm(26,6,dl)); 
-    if pre=='h': mem*=.08+.92*sm(158,248,va[:,1])          # the top of the haunch stays with the hips
+    if pre=='h': mem*=(.05+.95*sm(190,288,va[:,1]))*(1-.75*sm(632,672,va[:,0])*sm(285,225,va[:,1]))          # the top of the haunch stays with the hips
     else: mem*=.35+.65*sm(150,215,va[:,1])
     for s,sg in(('L',-1),('R',1)):
         c=[j for j in leg if names[j][0]==pre and names[j][-1]==s]; on=mem*((v[:,0]<470) if pre=='f' else (v[:,0]>=470))*sm(-7,7,v[:,2]*sg)*(va[:,0]<720 if pre=='h' else 1)

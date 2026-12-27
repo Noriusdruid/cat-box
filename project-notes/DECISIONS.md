@@ -17,3 +17,9 @@
 ## Filled in by Claude, open to change
 - Story outline. Storm Cat first (Big Cat needs its own model). The interior is the bookshop. The den is under the green house's back porch.
 - Double jump and charged pounce are talents. First Charisma unlock is birds. Collars have no rarity colors.
+
+## 2026-12-27, stage 1, by Claude, open to change
+- One cat model, 27,700 triangles, for every cat in the game. Coats, scars, torn ears and tails are worked out on it, no textures.
+- The guide's written sizes fit when the length is measured along the back, so the drawing's proportions were kept at 25 cm shoulder height.
+- Moves are made in code from key poses, so they stay snappy and the game can own the timing. They run on named bones and can be exported for Godot.
+- Look: diner red, mint, cream and yellow, slanted command menu, Lilita One and Nunito.
