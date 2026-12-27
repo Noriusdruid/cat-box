@@ -1,0 +1,271 @@
+ENVIRONMENT / LAYOUT
+
+
+
+
+The neighborhood
+Start with the block behind the
+diner. A cat can wander between
+the shops and a row of fenced
+gardens, then follow the side street
+to the park.
+
+Use the diner to mark the corner
+and the mint water tower to orient
+players from farther away. Leave
+gaps between the trees so both
+landmarks stay visible.
+
+
+
+
+BLOCKOUT
+
+Use this view for street connections.
+The closer views show how to build
+each place. Lot sizes and sightlines
+can change.
+
+
+CAT SANDBOX   /   ART GUIDE     01 / 09
+ENVIRONMENT / STREET DESIGN
+
+
+
+
+Main Street
+The corner diner has a curved
+facade and a red blade sign. Beside
+it, a three-story bookshop building
+steps above the grocer’s striped
+awning and the hardware store.
+
+Keep a continuous sidewalk past
+the shops. At cat height, a door
+recess, a produce stand and the
+space beneath a pickup each offer
+a different place to pause.
+
+
+
+
+SUGGESTED SCALE
+
+Try 2.1 m doors, 3 m sidewalks and a
+3.8 m shop level. Add one or two
+upper floors at about 3 m each.
+
+
+
+CAT SANDBOX   /   ART GUIDE     02 / 09
+ENVIRONMENT / ARCHITECTURE
+
+
+
+
+The houses
+Four rooflines distinguish the
+homes. A low Craftsman porch sits
+beside a steep Victorian gable. A
+brick ranch stretches across its lot,
+followed by a blue house with a
+gambrel roof.
+
+Give each yard a different way in. A
+retaining wall can lead to the porch,
+a drive to a garage and a break in a
+hedge to the next lawn.
+
+
+
+
+BUILDING VARIATIONS
+
+Change the footprint, setback and
+roof before changing the siding color.
+Leave a few clear views through to the
+back lanes.
+
+
+CAT SANDBOX   /   ART GUIDE    03 / 09
+ENVIRONMENT / PLAYER CAMERA
+
+
+
+
+The backyard
+From the stepping stones, a player
+can see the open gate and the
+sparrows on the fence. The gate
+leads to the alley. The crate and
+potting bench offer a climb toward
+the shed.
+
+Keep the cat low in the frame so
+the next landing stays visible. When
+the camera backs into the porch,
+pull it closer to the cat and keep
+the target in view.
+
+
+
+
+CAMERA TEST
+
+Start 0.55 m above the lawn and 1.6 m
+behind the cat. Adjust until all four
+paws and the top of the fence fit in
+the view.
+
+
+CAT SANDBOX   /   ART GUIDE    04 / 09
+ENVIRONMENT / CLIMBING
+
+
+
+
+The service alley
+The gate with purple flowers
+connects to the garden. Straight
+ahead, the alley opens onto a cross
+street. To the left, the iron stairs
+lead up the shop wall.
+
+Try the crates, loading platform and
+closed bin as a second way to
+reach the stairs. Keep a clear
+stretch of pavement below for a
+ground route.
+
+
+
+
+REACH TEST
+
+Try a 0.30 m crate, a 0.70 m platform
+and a 1.15 m bin lid. Check each
+landing with the cat controller before
+dressing the alley.
+
+
+CAT SANDBOX   /   ART GUIDE     05 / 09
+ENVIRONMENT / LIGHTING
+
+
+
+
+Above the shops
+The street is still readable after
+sunset. The diner sign and windows
+draw the eye down to the sidewalk.
+The water tower stands out against
+the last light.
+
+Use a warm rim along the cat’s ears
+and a cool highlight on its back.
+Keep a strip of clear roof between
+the parapet and the vents so the
+player can run.
+
+
+
+
+ROUTE CHECK
+
+Give the cat a way down on each roof.
+Walk the route in both directions at
+dusk and check that each landing is
+visible.
+
+
+CAT SANDBOX   /   ART GUIDE    06 / 09
+CHARACTER / TURNAROUND
+
+
+
+
+The tuxedo cat
+Build a lean adult shorthair. Use the
+side view for the rib cage, tucked
+waist and hind legs. Check the
+width of the skull and shoulders
+from the front.
+
+Keep the charcoal back unbroken.
+The ivory muzzle, bib, four socks
+and tail tip identify the cat from
+different angles. A russet collar
+carries a small brass tag.
+
+
+
+
+SUGGESTED SCALE
+
+Start with 25 cm at the shoulder, 46
+cm from nose to tail base and a 30 cm
+tail. Preserve those proportions across
+poses.
+
+
+CAT SANDBOX   /   ART GUIDE     07 / 09
+CHARACTER / POSE STUDIES
+
+
+
+
+Movement
+Read each row from left to right.
+The walk lifts one paw while the
+stalk brings the chest close to the
+ground. The jump starts with
+weight over the haunches, then the
+spine extends.
+
+The front paws touch down first.
+On a narrow rail, the paws fall close
+to a single line and the tail reaches
+sideways to help balance.
+
+
+
+
+ANIMATION TEST
+
+Use these poses as key references.
+Test paw contact on the ground, then
+on a narrow fence cap. Let the spine
+flex between poses.
+
+
+CAT SANDBOX   /   ART GUIDE    08 / 09
+CHARACTER / FACE STUDIES
+
+
+
+
+Expression
+Across the top, the cat looks
+ahead, tracks something overhead,
+then relaxes into a slow blink.
+Below, it listens in profile, meows
+and flattens its ears to hiss.
+
+Let the ears swivel independently.
+Aim the eyes before turning the
+head, and use the whiskers and jaw
+for small changes in expression.
+
+
+
+
+FROM BEHIND
+
+The player often sees the back of the
+head. Test whether an ear turning
+toward a sound reads from the
+backyard camera.
+
+
+CAT SANDBOX   /   ART GUIDE     09 / 09
+

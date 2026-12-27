@@ -1,0 +1,19 @@
+# Decision log
+
+## 2026-12-27, from Connor's answers
+- Browser first, Godot later. First map: the guide's starter block. Top priority: how the cat looks and animates.
+- Cat exactly like the guide. Four legs, rears up to strike. A stray who has something to prove.
+- Enemies: rival cats, animals, magical creatures (gnomes, pixies, fairies). Sandbox plus a light main story.
+- Cartoon-athletic movement. Climb what claws grip. Start moves: sprint, climb, ledge hang, wall jump, rail running. No fall damage.
+- Command menu and hotkeys both. Mouse and keyboard. Medium difficulty, wake up at the den.
+- Fairy magic with a cat twist. Big Cat, Ghost Cat, Storm Cat, from bosses, on a gauge.
+- Talents are mostly new moves. Charisma order: birds, mice, dogs, fairy folk, humans.
+- Collars: unique power, charms on the tag, look different.
+- First version has a small working slice of levels, talents, collars, spells and one transformation.
+- Cat sculpted by Claude in Blender, buildings from scratch, no Synty. KH2-like UI. Project on GitHub.
+- In the first version: day to night, one interior, moving cars, a den. Hunting is the player's choice. Humans mostly live their lives. Extra customizing: tail types.
+- Build order approved: cat, movement, starter block, combat, progression.
+
+## Filled in by Claude, open to change
+- Story outline. Storm Cat first (Big Cat needs its own model). The interior is the bookshop. The den is under the green house's back porch.
+- Double jump and charged pounce are talents. First Charisma unlock is birds. Collars have no rarity colors.
