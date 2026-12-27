@@ -24,12 +24,13 @@ export class Rig {
     for (const k in this.legs) this.leg(this.legs[k], P, k, inv);
     // tail
     const t0 = g('t0'), tc = g('tc'), te = g('te'), tw = g('tw'), twc = g('twc'); for (let i = 0; i < 8; i++) { const f = i / 7, l = this.lag[i]; eu('tail' + i, (i ? 0 : t0 - hp * .75) * (i ? 0 : 1) + lerp3(tc, te, f) + l.p, (i ? 0 : tw) + twc * (.4 + f) + l.w); }
+    if (this.cat.kink) { B.tail6.quaternion.multiply(q1.setFromEuler(E.set(this.cat.kink * RAD, 18 * RAD, 0))); }
     // face
     for (const s of 'LR') { const m = s === 'L' ? 1 : -1; const f = g('e' + s + 'f'), w = g('e' + s + 'w'), b = g('e' + s + 'b'); B['ear' + s].quaternion.setFromEuler(E.set(-b * RAD, w * m * RAD, -f * m * RAD, 'YXZ')); B['earTip' + s].quaternion.setFromEuler(E.set(-b * .35 * RAD, w * m * .2 * RAD, -f * m * .3 * RAD, 'YXZ'));
       const ax = this.lid.ax.clone(); if (s === 'L') ax.x *= -1; const cl = this.lid.up + this.lid.lo, u = g('lu'), d = g('ld'), a = (u * cl * 1.0 + g('sq') * 10), c = (d * cl * .30 + g('sq') * 8);
       B['lidU' + s].quaternion.setFromAxisAngle(ax, a * RAD * this.lidSign(ax)); if (g('br')) B['lidU' + s].quaternion.multiply(q1.setFromAxisAngle(Z, -g('br') * 14 * m * RAD)); B['lidD' + s].quaternion.setFromAxisAngle(ax, -c * RAD * this.lidSign(ax));
       B['eye' + s].quaternion.setFromEuler(E.set(g('ey') * RAD, g('ex') * RAD, 0)); B['lip' + s].position.copy(R['lip' + s].p); B['lip' + s].position.y += g('lip') * .0022; B['lip' + s].position.z -= g('lip') * .0008; B['brow' + s].position.copy(R['brow' + s].p); B['brow' + s].position.y -= g('br') * .0022; }
-    const jo = this.cat.info.jawOpen; B.jaw.rotation.set((-jo + g('jaw') * 34) * RAD, 0, 0); const u = this.cat.fur.u; u.uJaw.value = Math.min(1, g('jaw') * 4); this.cat.eyeL.u.uPupil.value = this.cat.eyeR.u.uPupil.value = g('pu');
+    const jo = this.cat.info.jawOpen; B.jaw.rotation.set((-jo + g('jaw') * 34) * RAD, 0, 0); const u = this.cat.fur.u; u.uJaw.value = Math.min(1, g('jaw') * 4); u.uPuff.value = g('puff'); this.cat.eyeL.u.uPupil.value = this.cat.eyeR.u.uPupil.value = g('pu');
   }
   lidSign(ax) { return ax.x > 0 ? 1 : -1; }
   leg(L, P, k, inv) {

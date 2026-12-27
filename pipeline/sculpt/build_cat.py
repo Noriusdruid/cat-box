@@ -157,7 +157,7 @@ def outward(v,f,cen):
 def ball(c,R,nu=26,nv=18,ax=None):
     th=np.linspace(0,np.pi,nv)[:,None];p=np.linspace(0,2*np.pi,nu,endpoint=False)[None]; x=np.stack([np.cos(th)*np.ones_like(p),np.sin(th)*np.cos(p),np.sin(th)*np.sin(p)],-1).reshape(-1,3); return np.array(c)+x*R,grid_f(nv,nu,True),x
 for s,sg in(('L',-1),('R',1)):                       # eyes: pole looks along the gaze, shader reads the rest normal
-    c=np.array(EYE['c'])*(1,1,sg); V,Fc,x=ball(c,EYE['R']); part('eye'+s,V,outward(V,Fc,c),rigid(len(V),'eye'+s),'eye',n=x)
+    c=np.array(EYE['c'])*(1,1,sg); V,Fc,x=ball(c,EYE['R']); part('ball'+s,V,outward(V,Fc,c),rigid(len(V),'eye'+s),'eye',n=x)
 def tube(path,rad,ns=5,flat=1.):
     path=np.array(path,float); tn=np.gradient(path,axis=0); tn/=np.linalg.norm(tn,axis=1,keepdims=True); ref=np.array([.3,.2,.93]); a=np.cross(tn,ref); a/=np.linalg.norm(a,axis=1,keepdims=True); b=np.cross(tn,a); p=np.linspace(0,2*np.pi,ns,endpoint=False)
     V=(path[:,None]+np.array(rad)[:,None,None]*(np.cos(p)[None,:,None]*a[:,None]+flat*np.sin(p)[None,:,None]*b[:,None])).reshape(-1,3); return V,grid_f(len(path),ns,True)
@@ -202,7 +202,7 @@ def disc(c,rx,th,ns=22):
     P=[]
     for x_,r_ in((-th,.0),(-th,.80),(-th*.75,.86),(-th*1.25,.93),(-th*.6,1.),(th*.6,1.),(th*1.25,.93),(th*.75,.86),(th,.80),(th,.0)): P+=[c+np.array([x_,rx*r_*np.sin(p),rx*r_*np.cos(p)]) for p in np.linspace(0,2*np.pi,ns,endpoint=False)]
     P=np.array(P); return P,outward(P,grid_f(10,ns,True),c)
-V,Fc=merge([V1,disc(tagp+np.array([-1.2,14.6,0]),8.4,1.0)]); part('tag',V,Fc,rigid(len(V),'tag'),'brass')
+V,Fc=merge([V1,disc(tagp+np.array([-1.2,14.6,0]),8.4,1.0)]); part('charm',V,Fc,rigid(len(V),'tag'),'brass')
 ex=dict(scale=S,eyeAxis=[EYE['axis'],EYE['up'],EYE['tu'],EYE['tl'],EYE['R'],EYE['A']],jawOpen=JAW['close'],earFrame=[list(earf[0])]+earf[1].tolist(),earLen=float(Lh),x0=X0,ground=G)
 out=os.path.join(H,'../../assets'); os.makedirs(out,exist_ok=True); glb.write(out+'/cat.glb',[(n_,p_,G2(np.array(c_))) for n_,p_,c_ in bones],MS,ex); log('wrote cat.glb %d KB, %d tris in all'%(os.path.getsize(out+'/cat.glb')//1024,sum(len(m['f']) for m in MS)))
 if '--lids' in sys.argv:

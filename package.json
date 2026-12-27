@@ -1,1 +1,1 @@
-{"name":"cat-box","private":true,"type":"module","version":"0.1.0","scripts":{"build":"node tools/build.mjs"},"dependencies":{"three":"^0.180.0"},"devDependencies":{"esbuild":"^0.25.0"}}
+{"name":"cat-box","private":true,"type":"module","version":"0.1.0","scripts":{"build":"node tools/build.mjs"},"dependencies":{"@fontsource/lilita-one":"^6.0.0","@fontsource/nunito":"^6.0.1","three":"^0.180.0"},"devDependencies":{"esbuild":"^0.25.0"}}
