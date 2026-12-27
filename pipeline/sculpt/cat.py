@@ -8,7 +8,7 @@ def fy(y): return 119+(y-242)/2.13      # face sheet, front view -> y
 def sx(x): return 165+(x-113)/2.13      # face sheet, profile -> x
 def sy(y): return 117+(y-715)/2.13
 # --- landmarks used by rig, eyes and shader as well
-EYE=dict(c=(205.6,94.6,20.6),R=12.2,axis=(.44,-.40,.80),up=(-.1,-1,0),tu=28.5,tl=37,A=12.2)
+EYE=dict(c=(205.6,94.6,20.6),R=12.2,axis=(.44,-.29,.85),up=(-.1,-1,0),tu=31,tl=39,A=12.4)
 JAW=dict(h=(226,124,0),open=13.,close=12.2)
 EAR=dict(b=(247,68,33.5),t=(227.5,17,50.5),face=(-.72,.05,.68))
 NECK=dict(o=(285,143,0),a=(.63,.775,0))
@@ -56,8 +56,8 @@ def head(p,jaw):
     p.cone((214,104,0),(181,119.5,0),22,12.5,.95).uni(13)
     p.cone((198,89,0),(172.5,110.5,0),9.5,6.2,1.).uni(8)
     # whisker pads and upper lip
-    p.cone((186,128.5,10.5),(200,127,15),6.0,4.2).uni(9)
-    p.ell((183,124.2,9.6),(14.2,10.4,11.8)).uni(6)
+    p.cone((186,128.5,9.5),(199,127,13),5.8,4.2).uni(9)
+    p.ell((183,124.2,8.7),(14.2,10.3,11.0)).uni(6)
     p.ell((176.3,123.2,5.4),(10.3,8.6,6.6)).uni(4)
     # nose: rounded wedge narrowing into the lip line
     p.ell((170.4,116.8,0),(5.4,4.4,8.0)).uni(2.2)
@@ -67,9 +67,9 @@ def head(p,jaw):
     # jaw, sculpted open so the mouth can close
     def J(v): return rot(v,np.array(JAW['h'],float),-jaw)
     R=np.stack([rot(e,np.zeros(3),-jaw) for e in np.eye(3)])
-    q=Prog(); q.ell(J((189.8,138.2,0)),(12,8.2,11.5),R); q.ell(J((202,134.2,5)),(22,9.2,11),R).uni(9); q.ell(J((224,129,10)),(22,13.5,16),R).uni(10)
-    q.ell(J((192,131.0,0)),(11.5,4.0,8.2),R).sub(2)    # tongue bed
-    p.ell((194,131.5,0),(12,5,8.4)).sub(2)             # palate
+    q=Prog(); q.ell(J((189.6,138.0,0)),(11.8,8.4,9.8),R); q.ell(J((203,134.2,4)),(21,9.2,9.5),R).uni(9); q.ell(J((224,129,10)),(22,13.5,16),R).uni(11)
+    q.ell(J((192.5,130.6,0)),(11.5,4.6,7.2),R).sub(1.6)    # tongue bed
+    p.ell((194,131.0,0),(12,6,8.2)).sub(1.8)             # palate
     p.ops+=q.ops; p.unix(.5,13,191,207)
 def earframe(): b=np.array(EAR['b'],float);t=np.array(EAR['t'],float); return frame(b,t-b,EAR['face']),np.linalg.norm(t-b)
 def ear_hollow(p,g=0.):

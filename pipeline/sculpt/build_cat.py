@@ -6,7 +6,7 @@ S=.25/317; X0=512.                                   # 25 cm at the shoulder
 def G2(p): p=np.asarray(p,float); return np.stack([-p[...,2],G-p[...,1],X0-p[...,0]],-1)*S      # drawing -> game (Y up, +Z forward, +X = cat's left)
 def GN(n): return np.stack([-n[...,2],-n[...,1],-n[...,0]],-1)
 T0=time.time(); log=lambda *a:print('%5.1fs'%(time.time()-T0),*a)
-TRIS=int(sys.argv[1]) if len(sys.argv)>1 else 24000
+TRIS=int(sys.argv[1]) if len(sys.argv)>1 else 26000
 EDGE=8.2
 # ---------- skeleton (drawing dots, z>0 side; mirrored below)
 t=TAIL; tp=lambda s:tuple(np.array(t['b'])+np.array(t['d'])*s)
@@ -38,7 +38,7 @@ else:
     import pymeshlab
     w=np.ones(len(v)); hd=np.exp(-np.clip(v[:,0]-250,0,None)/14)*(v[:,1]<152)
     def near(c,r,s): return np.exp(-np.clip(np.linalg.norm(np.stack([v[:,0],v[:,1],np.abs(v[:,2])],1)-c,axis=1)-r,0,None)/s)
-    w=1+6*hd+22*near(np.array(EYE['c']),16,5)+16*near(np.array((184,128,6.)),20,7)+5*near(np.array((325,436,26.)),20,8)+5*near(np.array((692,438,37.)),20,8)
+    w=1+6*hd+22*near(np.array(EYE['c']),16,5)+26*near(np.array((186,130,6.)),20,7)+5*near(np.array((325,436,26.)),20,8)+5*near(np.array((692,438,37.)),20,8)
     m=pymeshlab.MeshSet(verbose=False); m.add_mesh(pymeshlab.Mesh(v.astype(float),f,v_scalar_array=w))
     m.meshing_decimation_quadric_edge_collapse(targetfacenum=TRIS,qualitythr=.6,qualityweight=True,preservenormal=True,planarquadric=True,planarweight=.004,optimalplacement=True)
     # even triangles on everything that bends (trunk, legs, tail); the face keeps its detail
@@ -83,7 +83,8 @@ def only(fn): q=Prog(); fn(q); q.load(); return dist(va32)
 dT=only(trunk); dF=only(lambda q:foreleg(q,0,16)); dH=only(lambda q:hindleg(q,0)); build().load()
 for pre,dl,wd in(('f',dF,13.),('h',dH,15.)):              # how much a point belongs to a leg: is it nearer the leg's own shape or the trunk's
     mem=np.where(va[:,1]>300,1.,sm(-wd,wd,dT-dl)*sm(26,6,dl)); 
-    if pre=='h': mem*=sm(664,640,va[:,0]+np.maximum(0,190-va[:,1])*.6)*0+1
+    if pre=='h': mem*=.08+.92*sm(158,248,va[:,1])          # the top of the haunch stays with the hips
+    else: mem*=.35+.65*sm(150,215,va[:,1])
     for s,sg in(('L',-1),('R',1)):
         c=[j for j in leg if names[j][0]==pre and names[j][-1]==s]; on=mem*((v[:,0]<470) if pre=='f' else (v[:,0]>=470))*sm(-7,7,v[:,2]*sg)*(va[:,0]<720 if pre=='h' else 1)
         W*=(1-on)[:,None]; W[:,c]+=heat(c,.35)*on[:,None]
@@ -105,7 +106,7 @@ inmouth=(va[:,0]<207)
 jawc=dist_j=None
 q=Prog()
 Rj=np.stack([rot(e,np.zeros(3),-JAW['open']) for e in np.eye(3)]); Jp=lambda p:rot(p,J,-JAW['open'])
-q.ell(Jp((189.8,138.2,0)),(12,8.2,11.5),Rj);q.ell(Jp((202,134.2,5)),(22,9.2,11),Rj).uni(9);q.load();dj=dist(v.astype(np.float32)); build().load()
+q.ell(Jp((189.6,138.0,0)),(11.8,8.4,9.8),Rj);q.ell(Jp((203,134.2,4)),(21,9.2,9.5),Rj).uni(9);q.load();dj=dist(v.astype(np.float32)); build().load()
 front=np.where(dj<1.3,1.,0.)*sm(212,200,va[:,0])
 soft=sm(4,34,fwd)*sm(8,32,ang)*sm(158,146,va[:,1])
 jw=np.maximum(front,soft*sm(190,205,va[:,0])*.95); 
@@ -113,7 +114,7 @@ Adj=sp.diags(1/np.asarray((Lp<0).sum(1)).ravel())@(Lp<0).astype(float)
 for _ in range(3): jw=np.where((va[:,0]<197),jw,.5*jw+.5*(Adj@jw))
 give('jaw',jw)
 earf=frame(EAR['b'],np.array(EAR['t'])-np.array(EAR['b']),EAR['face']); e=(va-earf[0])@earf[1].T; Lh=np.linalg.norm(np.array(EAR['t'])-np.array(EAR['b']))
-ew=sm(-7,11,e[:,0])*(np.hypot(e[:,1],e[:,2])<34); et=sm(.36,.66,e[:,0]/Lh)*(ew>.5)
+q=Prog(); ears(q); q.load(); de=dist(va32); build().load(); ew=sm(-5,13,e[:,0])*sm(7,1.5,de); et=sm(.36,.66,e[:,0]/Lh)*(ew>.5)
 ef=frame(EYE['c'],-np.array(EYE['axis']),EYE['up']); r=(va-ef[0])@ef[1].T; ph=np.degrees(np.arctan2(r[:,1],r[:,2])); rr=np.linalg.norm(r,axis=1); fa=np.clip(1-(r[:,0]/(EYE['A']*1.12))**2,0,1)**.5
 nearb=sm(EYE['R']+9,EYE['R']+3.2,rr); up=ph>-4+0*ph
 lu=fa*nearb*np.where(ph>0,sm(82,EYE['tu']+3,ph),0)*(r[:,2]>-1); ld=fa*nearb*np.where(ph<=0,sm(-86,-EYE['tl']-3,ph),0)*(r[:,2]>-1)
@@ -132,7 +133,8 @@ ao=np.ones(N)
 for h,k in((3,.35),(8,.26),(18,.24),(34,.2)): ao-=k*np.clip(1-dist(v+nr*h)/h,0,1)
 q=Prog(); ear_hollow(q); q.load(); inner=sm(1.7,.9,dist(va.astype(np.float32)))*(ew>.3)*(e[:,0]>-6); build().load()
 build(jaw=0).load(); vc=va+(rot(va,J,JAW['open'])-va)*np.minimum(1,jw)[:,None]; hid=sm(-.35,-1.1,dist(vc.astype(np.float32)))*(va[:,0]<214)*(az<17)*(va[:,1]>122)*(va[:,1]<156)
-q=Prog(); q.ell(Jp((192,131.0,0)),(11.5,4.0,8.2),Rj); q.ell((194,131.5,0),(12,5,8.4)).uni(0); q.load(); cav=sm(1.0,.3,dist(va.astype(np.float32)))*(va[:,0]>181); build().load(); mouth=np.maximum(hid,cav)
+q=Prog(); q.ell(Jp((192.5,130.6,0)),(11.5,4.6,7.2),Rj); q.ell((194,131.0,0),(12,6,8.2)).uni(0); q.load(); cav=sm(1.0,.3,dist(va.astype(np.float32)))*(va[:,0]>181); build().load(); mouth=np.maximum(hid,cav)
+for _ in range(3): mouth=.4*mouth+.6*(Adj@mouth)                                # an even lip line
 rim=sm(EYE['R']+3.0,EYE['R']+1.7,rr)*(r[:,2]>0)*np.clip(sm(EYE['tu']+12,EYE['tu']+3,ph)*sm(-EYE['tl']-6,-EYE['tl'],ph),0,1)*(np.abs(r[:,0])<EYE['A']+3)
 col=np.stack([np.clip(ao,0,1),inner,mouth,rim],1)
 MS=[dict(name='body',v=G2(v),n=GN(nr),f=f,c=col,w=(o,w4),mat='fur')]
@@ -176,11 +178,11 @@ for s,sg in(('L',-1),('R',1)):
     V,Fc=merge(Lw); part('whiskers'+s,V,Fc,rigid(len(V),'lip'+s),'whisker'); k=len(V)-2*8*4; MS[-1]['w'][0][k:,0]=idx['brow'+s]
 # teeth and tongue
 def fang(p,d,l,r): t_=np.linspace(0,1,6)[:,None]; path=np.array([p])+np.array([d])*l*t_+np.array([[.18,0,0]])*l*t_**2; return tube(path,r*(1-t_[:,0]**1.7*.94),6)
-L_=[fang((178.5,129.2,sg*6.0),(.06,1,0),6.4,1.5) for sg in(1,-1)]+[fang((177.2,130.0,z),(0,1,0),1.5,.7) for z in(-3.4,-2.05,-.7,.7,2.05,3.4)]
+L_=[fang((181.2,130.6,sg*5.7),(.05,1,0),8.0,1.6) for sg in(1,-1)]+[fang((179.2,132.0,z),(0,1,0),1.9,.75) for z in(-3.4,-2.05,-.7,.7,2.05,3.4)]
 V,Fc=merge(L_); part('teethUp',V,Fc,rigid(len(V),'head'),'tooth')
-L_=[fang(Jp((185,134.4,sg*4.6)),(-.1,-.97,0),5.0,1.25) for sg in(1,-1)]+[fang(Jp((184,133.6,z)),(-.1,-.97,0),1.3,.6) for z in(-2.6,-1.3,0,1.3,2.6)]
+L_=[fang(Jp((184.5,133.8,sg*4.2)),(-.1,-.97,0),5.6,1.3) for sg in(1,-1)]+[fang(Jp((184,133.6,z)),(-.1,-.97,0),1.3,.6) for z in(-2.6,-1.3,0,1.3,2.6)]
 V,Fc=merge(L_); part('teethLow',V,Fc,rigid(len(V),'jaw'),'tooth')
-V,Fc,x=ball((0,0,0),1.,16,10); V=V*np.array([9.5,1.7,5.4]); V[:,1]+=np.where(np.abs(V[:,2])<2,.5,0); V=np.array([Jp(p+np.array([197.,133.0,0])) for p in V]); part('tongue',V,outward(V,Fc,Jp((194.5,132.2,0))),rigid(len(V),'jaw'),'tongue')
+V,Fc,x=ball((0,0,0),1.,16,10); V=V*np.array([10.5,2.0,5.8]); V[:,1]+=np.where(np.abs(V[:,2])<2,.5,0); V=np.array([Jp(p+np.array([196.,132.6,0])) for p in V]); part('tongue',V,outward(V,Fc,Jp((194.5,132.2,0))),rigid(len(V),'jaw'),'tongue')
 # collar: a band that follows the neck it sits on
 tr=cKDTree(v); build().load()
 cn=np.array((286,143.5,0.)); a=np.array(NECK['a'])/np.linalg.norm(NECK['a']); b=np.array((.775,-.63,0))/np.linalg.norm((.775,-.63,0)); z_=np.array((0,0,1.)); K=44
@@ -203,3 +205,8 @@ def disc(c,rx,th,ns=22):
 V,Fc=merge([V1,disc(tagp+np.array([-1.2,14.6,0]),8.4,1.0)]); part('tag',V,Fc,rigid(len(V),'tag'),'brass')
 ex=dict(scale=S,eyeAxis=[EYE['axis'],EYE['up'],EYE['tu'],EYE['tl'],EYE['R'],EYE['A']],jawOpen=JAW['close'],earFrame=[list(earf[0])]+earf[1].tolist(),earLen=float(Lh),x0=X0,ground=G)
 out=os.path.join(H,'../../assets'); os.makedirs(out,exist_ok=True); glb.write(out+'/cat.glb',[(n_,p_,G2(np.array(c_))) for n_,p_,c_ in bones],MS,ex); log('wrote cat.glb %d KB, %d tris in all'%(os.path.getsize(out+'/cat.glb')//1024,sum(len(m['f']) for m in MS)))
+if '--lids' in sys.argv:
+    k=(v[:,2]>0)&(rr<EYE['R']+9)&(r[:,2]>0)&(ph>EYE['tu']-12)&(ph<EYE['tu']+30)
+    for a0 in np.linspace(-11,11,12):
+        s_=k&(np.abs(r[:,0]-a0)<1.1)
+        if s_.sum(): j=np.where(s_)[0][np.argsort(ph[s_])]; print('a %.0f'%a0,' '.join('%.0f/%.1f/%.2f'%(ph[i],rr[i]-EYE['R'],Wf[i,idx['lidUR']]) for i in j[:9]))

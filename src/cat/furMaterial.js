@@ -20,7 +20,7 @@ float legF(vec3 p){return smoothstep(286.,300.,p.y);}
 float tailS(vec3 p){return dot(p-vec3(666.,165.,0.),vec3(.7986,.6018,0.));}
 float white(vec3 p,vec3 n){ // >0 = white
   float az=abs(p.z),w=-9.;
-  float t=tooth(az*.85-p.y*.45+vn(p*.2)*2.,2.6)*.62+tooth(az*.7-p.y*.6,5.3)*.38;
+  float t=tooth(az*.85-p.y*.45+vn(p*.16)*3.,2.3)*(.25+.55*vn(p*.13+4.))+tooth(az*.7-p.y*.6+vn(p*.1)*4.,6.1)*.42;
   if(uMarkA.x>.5){vec3 q=(p-vec3(172.,125.5,0.))/vec3(20.,19.5,23.);float m=1.-length(q);m=max(m*18.,(5.2-az*1.15)-max(0.,112.-p.y)*.9-max(0.,p.x-192.)*3.);w=max(w,m+(tooth(atan(p.y-118.,p.x-150.)*34.,1.7)*1.5+vn(p*.35)*1.6-1.3));}      // muzzle
   if(uMarkA.y>.5&&p.y>128.){float front=(p.y<300.?1.:0.);float lim=p.y<172.?mix(222.,300.,clamp((p.y-136.)/36.,0.,1.)):400.;float m=bibW(p.y)-az+t*4.6-1.8;m=min(m,(lim-p.x)*.8);if(p.x>345.)m=-9.;w=max(w,min(m,p.y-128.));}          // throat and bib
   if(uMarkA.z>.5){float m=min(min(p.y-(269.+max(0.,p.x-380.)*.11)+t*3.,430.-p.x+20.+tooth(p.z,5.)*8.),34.-az);if(p.x>330.&&p.y<300.&&n.y>.2)w=max(w,m);}                                                                 // belly
@@ -69,7 +69,7 @@ export function furMaterial(info) {
         float st=vn(vec3(vP.x*.10,vP.y*.55,vP.z*.55))*.5+vn(vec3(vP.x*.6,vP.y*.13,vP.z*.6))*.5;fc*=1.+(st-.5)*.16;                                      // fine hair direction
         if(headR){vec3 ed=vec3(vP.xy,abs(vP.z))-vec3(205.6,94.6,20.6);float er=length(ed);float cr=smoothstep(21.,15.5,er)*smoothstep(1.,7.,ed.y+ed.x*.0);fc*=1.+.42*cr*(1.-wm)*(1.-smoothstep(.1,.4,lum));}
         // inside of the ear, with pale hairs from the front edge
-        float ei=0.;vec3 el=uEarM*(vec3(vP.xy,abs(vP.z))-uEarO);float ew=(fwidth(el.y)+fwidth(el.z))*.7;if(headR&&vP.y<84.&&el.x>-5.&&abs(el.z)<30.&&el.y>-30.&&el.y<34.){vec4 k=earK(el.x);vec2 q=vec2((el.y-.5*(k.x+k.y))/max(.5,.5*(k.y-k.x)),el.z/max(.5,k.z));float r=length(q);float fw=clamp(ew/max(2.,k.z),.004,.3);ei=smoothstep(1.06+fw,1.06-fw,r)*step(-3.4,el.x);}
+        float ei=0.;vec3 el=uEarM*(vec3(vP.xy,abs(vP.z))-uEarO);float ew=(fwidth(el.y)+fwidth(el.z))*.7;if(headR&&vP.y<84.&&el.x>-5.&&abs(el.z)<30.&&el.y>-30.&&el.y<34.){vec4 k=earK(el.x);vec2 q=vec2((el.y-.5*(k.x+k.y))/max(.5,.5*(k.y-k.x)),el.z/max(.5,k.z));float r=length(q);float fw=clamp(ew/max(2.,k.z),.004,.3);ei=smoothstep(1.06+fw,1.06-fw,r)*step(-3.4,el.x)*step(el.x,55.);}
         if(ei>0.){float edge=max(3.,earK(el.x).z);vec3 ec=uEarIn*(.74+.4*smoothstep(-2.,30.,el.x))*(1.-.22*smoothstep(.55,1.,abs(el.z)/edge));float hs=0.;for(int k=0;k<2;k++){float kk=float(k);float c=(el.x*.92+el.z*(.42+.16*kk))/(2.5+.9*kk)+kk*13.;float id=floor(c),f=abs(2.*(c-id)-1.);float ln=(9.+15.*h1(id+kk*40.))*smoothstep(44.,16.,el.x)*smoothstep(-6.,2.,el.x);float dd=(edge-el.z)/max(ln,.01);hs=max(hs,(1.-smoothstep(.35,.8,f/(1.02-clamp(dd,0.,1.))))*step(dd,1.)*(.55+.45*h1(id+3.)));}ec=mix(ec,mix(uWhite,uEarIn,.25),hs*.62);fc=mix(fc,ec,ei);}
         // nose leather, mouth line, mouth inside, lid rims
         vec2 nq=vec2(abs(vP.z),vP.y-116.6);float nz=1.-pow(pow(nq.x/max(1.2,8.6-max(0.,nq.y)*.62),2.6)+pow(abs(nq.y)/(nq.y<0.?4.6:10.),2.6),1./2.6);nz=min(nz,(175.5-vP.x)*.5);float nw=aa(nz*5.);

@@ -8,6 +8,6 @@ def strip(s,mv,n=8,view='side',w=250,h=190,dots=2.6,t0=0,t1=None,c=None):
         a=s.shot(w=w,h=h,pose=mv,t=t,dots=dots,c=c or [0,.17,-.03],d=V[view]); cv2.putText(a,'%s %.2f'%(mv,t),(4,12),0,.36,(60,40,40),1); I.append(a)
     return np.hstack(I)
 if __name__=='__main__':
-    a=argparse.ArgumentParser();a.add_argument('out');a.add_argument('moves',nargs='+');a.add_argument('--n',type=int,default=8);a.add_argument('--view',default='side');a.add_argument('--w',type=int,default=250);a.add_argument('--h',type=int,default=190);a.add_argument('--dots',type=float,default=2.6);a.add_argument('--cy',type=float,default=.17);a=a.parse_args()
+    a=argparse.ArgumentParser();a.add_argument('out');a.add_argument('moves',nargs='+');a.add_argument('--n',type=int,default=8);a.add_argument('--view',default='side');a.add_argument('--w',type=int,default=236);a.add_argument('--h',type=int,default=150);a.add_argument('--dots',type=float,default=3.7);a.add_argument('--cy',type=float,default=.17);a.add_argument('--cz',type=float,default=-.02);a=a.parse_args()
     with Stage() as s:
-        R=[strip(s,m,a.n,v,a.w,a.h,a.dots,c=[0,a.cy,-.03]) for m in a.moves for v in a.view.split(',')]; cv2.imwrite(a.out,np.vstack(R),[1,88])
+        R=[strip(s,m,a.n,v,a.w,a.h,a.dots,c=[0,a.cy,a.cz]) for m in a.moves for v in a.view.split(',')]; cv2.imwrite(a.out,np.vstack(R),[1,88])
