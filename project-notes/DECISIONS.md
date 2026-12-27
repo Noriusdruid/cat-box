@@ -27,3 +27,9 @@
 ## 2026-12-27, animations redone
 - Connor: "almost comically bad. Not a single one is good." The first set was thrown out, not patched.
 - New leg skin, new leg solver, continuous motion, 15 moves instead of 27. A move only goes in the menu once it was filmed on the page at full size.
+
+## 2026-12-27, front legs redone
+- Connor: walk "all wrong", trot "way off", sprint, stalk and jump bad too. He asked for research, other cat animations and review agents for this round.
+- Compared with Muybridge's cat photos. New front-leg skeleton, joint-angle driven swing, sculpted upper arm and elbow, shoulder blades that rise.
+- Five rounds with review agents plus one re-check of stalk and jump. End result: walk 7, trot 7, sprint 6, jump 6 out of 10, all passed. Stalk 4, not passed.
+- Trot steps are shorter and quicker (0.38 s a step pair), sprint 0.33 s, same speeds. Sheet: `docs/cat-rounds/front-legs.jpg`.

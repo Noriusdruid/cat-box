@@ -13,7 +13,7 @@ t=TAIL; tp=lambda s:tuple(np.array(t['b'])+np.array(t['d'])*s)
 C=[('root',None,(X0,G,0)),('hips','root',(622,168,0)),('spine1','hips',(560,166,0)),('spine2','spine1',(490,172,0)),('chest','spine2',(415,178,0)),('neck1','chest',(332,176,0)),('neck2','neck1',(292,136,0)),('head','neck2',(256,102,0)),('jaw','head',JAW['h'])]
 C+=[('tail%d'%i,'tail%d'%(i-1) if i else 'hips',tp(6+i*41.)) for i in range(8)]+[('tag','neck2',(252,172,0))]
 D=[('ear','head',EAR['b']),('earTip','ear',tuple(np.array(EAR['b'])*.5+np.array(EAR['t'])*.5)),('eye','head',EYE['c']),('lidU','head',EYE['c']),('lidD','head',EYE['c']),('lip','head',(186,122,10)),('brow','head',(200,80,14)),
-   ('fScap','chest',(368,146,30)),('fUpper','fScap',(306,214,36)),('fElb','fUpper',(364,284,32)),('fLower','fUpper',(364,284,32)),('fPaw','fLower',(338,414,25)),('fToe','fPaw',(322,437,25.5)),
+   ('fScap','chest',(368,146,30)),('fBris','chest',(350,280,20)),('fUpper','fScap',(298,212,36)),('fElb','fUpper',(366,292,32)),('fLower','fUpper',(366,292,32)),('fWri','fLower',(342,399,26)),('fPaw','fLower',(342,399,26)),('fToe','fPaw',(322,437,25.5)),
    ('hHip','hips',(645,166,30)),('hThigh','hips',(645,166,30)),('hKnee','hThigh',(604,288,40)),('hShin','hThigh',(604,288,40)),('hHock','hShin',(706,352,34)),('hFoot','hShin',(706,352,34)),('hToe','hFoot',(698,433,37))]
 bones=[];idx={}
 def add(n,p,pos): idx[n]=len(bones); bones.append((n,idx[p] if p else -1,pos))
@@ -25,7 +25,7 @@ SEG={'hips':[(BP['hips'],(660,160,0)),(BP['hips'],BP['spine1'])],'spine1':[(BP['
 for i in range(8): SEG['tail%d'%i]=[(tp(6+i*41.),tp(6+(i+1)*41.))]
 for s in 'LR':
     z=lambda p:(p[0],p[1],p[2]*(-1 if s=='L' else 1))
-    SEG['fScap'+s]=[(BP['fScap'+s],BP['fUpper'+s])];SEG['fUpper'+s]=[(BP['fUpper'+s],BP['fLower'+s])];SEG['fLower'+s]=[(BP['fLower'+s],BP['fPaw'+s])];SEG['fPaw'+s]=[(BP['fPaw'+s],BP['fToe'+s])];SEG['fToe'+s]=[(BP['fToe'+s],z((308,438,25.5)))]
+    SEG['fBris'+s]=[(BP['fBris'+s],BP['fBris'+s]+np.array([1.,0,0]))];SEG['fScap'+s]=[(BP['fScap'+s],BP['fUpper'+s])];SEG['fUpper'+s]=[(BP['fUpper'+s],BP['fLower'+s])];SEG['fLower'+s]=[(BP['fLower'+s],BP['fPaw'+s])];SEG['fPaw'+s]=[(BP['fPaw'+s],BP['fToe'+s])];SEG['fToe'+s]=[(BP['fToe'+s],z((308,438,25.5)))]
     SEG['hThigh'+s]=[(BP['hThigh'+s],BP['hShin'+s])];SEG['hShin'+s]=[(BP['hShin'+s],BP['hFoot'+s])];SEG['hFoot'+s]=[(BP['hFoot'+s],BP['hToe'+s])];SEG['hToe'+s]=[(BP['hToe'+s],z((676,439,37)))]
 # ---------- surface
 import hashlib; key=hashlib.md5((open(H+'/cat.py').read()+open(H+'/sdf.c').read()+open(H+'/kit.py').read()+str((TRIS,EDGE))).encode()).hexdigest()[:10]; cache=os.path.join(H,'../../work/surface_%s.npz'%key)
@@ -90,11 +90,21 @@ hind=(v[:,0]>=470)&(x_<722)&~((y_<260)&(x_>690)); fore=v[:,0]<470
 fem=((x_-645)*(604-645)+(y_-166)*(288-166))/((604-645)**2+(288-166)**2.)                                          # how far down the thigh
 memH=np.where(y_>296,1.,np.clip(sm(-26,28,dT-dH),0,1)*sm(34,6,dH)); memF=np.where(y_>304,1.,sm(-3,13,dT-dF)*sm(26,6,dF))                      # the arm's skin starts where the arm leaves the chest; belly skin stays on the belly
 hip=sm(-.12,.62,fem)*memH; kn=bend((604,288),(-.14,.99),32); hk=bend((706,352),(.435,.9),17); to=bend((706,427),(-.45,.89),7)
-sho=sm(168,262,y_)*memF; el=bend((360,285),(.12,.99),27); wr=bend((338,413),(0,1),11); tf=bend((334,427),(-.45,.89),7)
+sho=sm(176,272,y_)*memF; el=bend((363,291),(.12,.99),27); wr=bend((342,399),(-.12,.99),16); tf=bend((334,427),(-.45,.89),7)
 for s,sg in(('L',-1),('R',1)):
     side=sm(-6,6,v[:,2]*sg); P0,H0,C0=split(hip); P1,H1,C1=split(kn); P2,H2,C2=split(hk); on=hind*side
     legW['hHip'+s]=on*H0; T=on*C0; legW['hThigh'+s]=T*P1; legW['hKnee'+s]=T*H1; S_=T*C1; legW['hShin'+s]=S_*P2; legW['hHock'+s]=S_*H2; legW['hFoot'+s]=S_*C2*(1-to); legW['hToe'+s]=S_*C2*to
-    on=fore*side; blade=on*memF*sm(120,165,y_)*.5; up=on*sho; legW['fScap'+s]=np.maximum(0,blade-up*.5); P1,H1,C1=split(el); legW['fUpper'+s]=up*P1; legW['fElb'+s]=up*H1; L1=up*C1; legW['fLower'+s]=L1*(1-wr); legW['fPaw'+s]=L1*wr*(1-tf); legW['fToe'+s]=L1*wr*tf
+    on=fore*side; blade=on*memF*sm(120,165,y_)*.5; up=on*sho; legW['fScap'+s]=np.maximum(0,blade-up*.5); P1,H1,C1=split(el); legW['fUpper'+s]=up*P1; legW['fElb'+s]=up*H1; L1=up*C1; P2,H2,C2=split(wr); legW['fLower'+s]=L1*P2; legW['fWri'+s]=L1*H2; legW['fPaw'+s]=L1*C2*(1-tf); legW['fToe'+s]=L1*C2*tf
+# the front of the chest: the pull of a reaching arm fades out softly, so chest and leg make one curve
+Af=sp.diags(ar); fade=sl.splu((Af+900.*Lp).tocsc()); soft=fore*sm(366,322,x_)*sm(160,205,y_)*sm(384,318,y_)
+for n in legW:
+    if n[:2] in('fS','fU','fE','fL'): legW[n]=legW[n]+(np.clip(fade.solve(ar*legW[n]),0,1)-legW[n])*soft
+tot=sum(legW.values()); full=np.where(fore,1+(1/np.maximum(tot,.2)-1)*sm(272,356,y_)*sm(-6,8,dT-dF),1.)                      # below the chest the leg is all leg again
+for n in legW: legW[n]=legW[n]*full
+bl=.52*sm(74,0,np.hypot((x_-376)*.8,(y_-136)*.9))                                                                      # over the top of the blade the skin rides on it
+bris=np.where(x_<340,sm(330,290,y_),1.)*np.where(x_<372,sm(230,292,y_),sm(200,274,y_))*np.where(x_<300,sm(236,284,y_),1.)*sm(250,330,x_)*sm(590,372,x_)*.92                                                                 # the chest between the arms gives way when an elbow folds up beside it
+tot=sum(legW.values()); left=np.clip(1-tot,0,1)
+for s,sg in(('L',-1),('R',1)): side=sm(-30,30,v[:,2]*sg); legW['fScap'+s]=legW['fScap'+s]+left*bl*sm(-2,16,v[:,2]*sg); legW['fBris'+s]=left*bris*side
 tot=sum(legW.values()); W*=np.clip(1-tot,0,1)[:,None]
 Wf=np.zeros((N,len(bones)))
 for j,nm in enumerate(names): Wf[:,idx[nm]]=W[:,j]

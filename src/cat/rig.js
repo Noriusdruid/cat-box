@@ -1,11 +1,11 @@
 // Puts a pose on the bones: spine by angles, legs by where the paws are.
-import * as THREE from 'three'; import { I } from './pose.js';
+import * as THREE from 'three'; import { I, blade } from './pose.js';
 const V = () => new THREE.Vector3(), Q = () => new THREE.Quaternion(), RAD = Math.PI / 180, X = new THREE.Vector3(1, 0, 0), Y = new THREE.Vector3(0, 1, 0), Z = new THREE.Vector3(0, 0, 1), CM = .01;
 export class Rig {
   constructor(cat) {
     this.cat = cat; const B = this.b = cat.bones, W = this.w = {}; const R = cat.rest; const g = n => { const p = V(); let b = B[n]; while (b && R[b.name]) { p.add(R[b.name].p); b = b.parent; } return p; }; for (const n in B) W[n] = g(n);
     this.legs = {}; for (const s of 'LR') {
-      this.legs['F' + s] = { s, scap: 'fScap' + s, up: 'fUpper' + s, lo: 'fLower' + s, ft: 'fPaw' + s, toe: 'fToe' + s, pole: -1, par: 'fScap' + s, half: [['fElb' + s, 'fLower' + s]] };
+      this.legs['F' + s] = { s, scap: 'fScap' + s, up: 'fUpper' + s, lo: 'fLower' + s, ft: 'fPaw' + s, toe: 'fToe' + s, pole: -1, par: 'fScap' + s, half: [['fElb' + s, 'fLower' + s], ['fWri' + s, 'fPaw' + s]] };
       this.legs['H' + s] = { s, up: 'hThigh' + s, lo: 'hShin' + s, ft: 'hFoot' + s, toe: 'hToe' + s, pole: 1, par: 'hips', half: [['hHip' + s, 'hThigh' + s], ['hKnee' + s, 'hShin' + s], ['hHock' + s, 'hFoot' + s]] }; }
     for (const k in this.legs) { const L = this.legs[k]; L.a = W[L.lo].clone().sub(W[L.up]); L.b = W[L.ft].clone().sub(W[L.lo]); L.c = W[L.ft].clone().sub(W[L.toe]); L.la = L.a.length(); L.lb = L.b.length(); L.ball = W[L.toe].clone(); L.qa0 = basis(L.a, L.pole); L.qb0 = basis(L.b, L.pole); L.o = {};
       const ang = (u, v) => u.angleTo(v) / RAD, na = L.a.clone().negate(), nb = L.b.clone().negate(), nc = L.c.clone().negate(); L.K0 = ang(na, L.b); L.A0 = ang(nb, nc); L.sK = Math.sign(ang(na, L.b.clone().applyAxisAngle(X, .02)) - L.K0); L.sA = Math.sign(ang(nb, nc.clone().applyAxisAngle(X, .02)) - L.A0); const at = q => this.chain(L, q - L.K0, 0, L.o).length(); L.d0 = at(138); L.d1 = at(156); }                // never quite straight: past d0 it eases towards d1
@@ -21,9 +21,12 @@ export class Rig {
     const sw = g('sw') / 3, st = g('st') / 3; eu('spine1', g('s1'), sw, st); eu('spine2', g('s2'), sw, st); eu('chest', g('s3'), sw, st);
     const pc = hp + g('s1') + g('s2') + g('s3'), nk = g('nk'), hd = g('hd'), hw = g('hw'), hr = g('hr'); eu('neck1', (nk - pc) * .55, hw * .25, hr * .15); eu('neck2', (nk - pc) * .45 + (hd - nk) * .3, hw * .3, hr * .25); eu('head', (hd - nk) * .7, hw * .45, hr * .6); B.neck1.position.copy(R.neck1.p); B.neck1.position.z += g('nz') * CM;
     // the shoulder blade slides and turns with its leg: that is a third of a cat's stride
-    for (const s of 'LR') { const fz = clamp(P[I['F' + s + 'z']] - 1.6, -22, 22), q = B['fScap' + s]; q.position.copy(R['fScap' + s].p); q.position.y += (g('sc' + s) + Math.max(0, -.12 * P[I.y]) - 2.1 * (1 - Math.exp(-fz * fz * .009))) * CM; q.position.z += 3.4 * Math.tanh(fz / 13) * CM; eu('fScap' + s, -13 * Math.tanh(fz / 14)); }
+    for (const s of 'LR') { const l = blade(P[I['F' + s + 'z']], P[I.y]), q = B['fScap' + s]; q.position.copy(R['fScap' + s].p); q.position.y += (g('sc' + s) + l.y) * CM; q.position.z += l.z * CM; eu('fScap' + s, l.p); }
     root.updateWorldMatrix(true, true); const inv = M.copy(root.matrixWorld).invert();
     for (const k in this.legs) this.leg(this.legs[k], P, k, inv);
+    // the chest between the arms is lifted a little by an elbow that folds up beside it, so it never hangs like a bag
+    const rise = s => { const L = this.legs['F' + s]; v1.copy(L.a).applyQuaternion(L.q); return [clamp((v1.y - L.a.y) / CM, 0, 5), clamp((v1.z - L.a.z) / CM, 0, 5)]; }, eL = rise('L'), eR = rise('R');
+    for (const s of 'LR') { const [a, b] = s === 'L' ? [eL, eR] : [eR, eL], up = .7 * a[0] + .3 * b[0], fw = .7 * a[1] + .3 * b[1]; B['fBris' + s].position.copy(R['fBris' + s].p); B['fBris' + s].position.y += (.20 * up + .06 * fw) * CM; B['fBris' + s].position.z += -.04 * up * CM; }
     // tail
     const t0 = g('t0'), tc = g('tc'), te = g('te'), tw = g('tw'), twc = g('twc'); for (let i = 0; i < 8; i++) { const f = i / 7, l = this.lag[i]; eu('tail' + i, (i ? 0 : t0 - hp * .8) + lerp3(tc, te, f) + l.p, (i ? 0 : tw) + twc * (.4 + f) + l.w); }
     if (this.cat.kink) { B.tail6.quaternion.multiply(q1.setFromEuler(E.set(this.cat.kink * RAD, 18 * RAD, 0))); }
@@ -44,15 +47,16 @@ export class Rig {
     const B = this.b, g = n => P[I[k + n]], sd = L.s === 'L' ? 1 : -1, y = g('y'), w = g('w') * RAD * sd, abs = g('k'), o = L.o;
     ball.copy(L.ball); ball.x += g('x') * CM * sd; ball.y += y * CM; ball.z += g('z') * CM;
     hip.setFromMatrixPosition(B[L.up].matrixWorld).applyMatrix4(inv); qp.setFromRotationMatrix(M2.multiplyMatrices(inv, B[L.par].matrixWorld)); side.set(1, 0, 0).applyQuaternion(qp); n1.copy(side).multiplyScalar(-1);
-    d.copy(ball).sub(hip); let D = d.length(); if (D > L.d0) D = L.d0 + (L.d1 - L.d0) * (1 - Math.exp(-(D - L.d0) / (L.d1 - L.d0))); const m = g('m') * (1 - abs); let lo = 30 - L.K0, hi = 160 - L.K0; for (let i = 0; i < 20; i++) { const q = (lo + hi) / 2; if (this.chain(L, q, m, o).length() < D) lo = q; else hi = q; }
+    d.copy(ball).sub(hip); if (g('e')) n1.applyAxisAngle(v2.copy(d).normalize(), g('e') * RAD * sd * L.pole); let D = d.length(); if (D > L.d0) D = L.d0 + (L.d1 - L.d0) * (1 - Math.exp(-(D - L.d0) / (L.d1 - L.d0))); const m = g('m') * (1 - abs); let lo = 30 - L.K0, hi = 160 - L.K0; for (let i = 0; i < 20; i++) { const q = (lo + hi) / 2; if (this.chain(L, q, m, o).length() < D) lo = q; else hi = q; }
     const c = this.chain(L, (lo + hi) / 2, m, o); qa.copy(basisN(d, n1, qt)).multiply(q2.copy(basisN(c, NX, qt)).invert()); qb.copy(qa).multiply(q1.setFromAxisAngle(X, o.d * RAD)); qf.copy(qb).multiply(q1.setFromAxisAngle(X, o.e * RAD));
     if (abs > .001) { // paw tilt given outright (sitting on the hocks, kicking): reach for the ankle, then ease between the two
       q3.setFromEuler(E.set(g('m') * RAD, w, 0, 'YXZ')); an.copy(L.c).applyQuaternion(q3).add(ball); d.copy(an).sub(hip); const D1 = clamp(d.length(), Math.abs(L.la - L.lb) + .018, (L.la + L.lb) * .985); d.normalize(); po.crossVectors(d, side).multiplyScalar(L.pole).normalize(); const A = Math.acos(clamp((L.la * L.la + D1 * D1 - L.lb * L.lb) / (2 * L.la * D1), -1, 1)); kn.copy(d).multiplyScalar(Math.cos(A) * L.la).addScaledVector(po, Math.sin(A) * L.la); sh.copy(d).multiplyScalar(D1).sub(kn);
       qa.slerp(q2.copy(basisN(kn, n1, qt)).multiply(L.qa0), abs); qb.slerp(q2.copy(basisN(sh, n1, qt)).multiply(L.qb0), abs); qf.slerp(q3, abs); }
-    kn.copy(L.a).applyQuaternion(qa); L.want = y; L.wz = g('z'); L.out = { knee: o.knee, ank: o.ank, m: 0, th: Math.atan2(kn.z, -kn.y) / RAD };
+    (L.q || (L.q = Q())).copy(qp).invert().multiply(qa).premultiply(B[L.par].quaternion); kn.copy(L.a).applyQuaternion(qa); L.want = y; L.wz = g('z'); L.out = { knee: o.knee, ank: o.ank, m: 0, th: Math.atan2(kn.z, -kn.y) / RAD };
     const set = (n, qw, qpar) => B[n].quaternion.copy(qi.copy(qpar).invert().multiply(qw)); set(L.up, qa, qp); set(L.lo, qb, qa); set(L.ft, qf, qb);
     // toes lie flat while the paw is down and hang from it once it lifts
     const up = THREE.MathUtils.smoothstep(y + P[I.ry], 0, 3) * (1 - g('c')); q1.setFromEuler(E.set(g('t') * RAD, w, 0, 'YXZ')); q2.copy(qf).multiply(q3.setFromAxisAngle(X, ((L.pole > 0 ? 8 : 10) + g('t')) * RAD)); q1.slerp(q2, up); set(L.toe, q1, qf);
+    if (L.pole < 0) { const f = THREE.MathUtils.smoothstep(L.K0 - o.knee, 4, 60), h = B[L.half[0][0]]; v1.copy(L.a).normalize().negate(); v2.copy(L.b).normalize().applyAxisAngle(X, o.d * RAD).add(v1).normalize().multiplyScalar(-.7 * f * CM); h.position.copy(this.cat.rest[L.half[0][0]].p).add(v2); }
     for (const [h, c1] of L.half) B[h].quaternion.identity().slerp(B[c1].quaternion, .5);
   }
 }

@@ -4,7 +4,7 @@ S=.25/317;X0,G=512,447; pt=lambda x,y,z=0:[-z*S,(G-y)*S,(X0-x)*S]
 T=cv2.imread('reference/cat-turnaround.png');F=cv2.imread('reference/cat-faces.png')
 fz=lambda x:(298-x)/2.13; fy=lambda y:119+(y-242)/2.13; sx=lambda x:165+(x-113)/2.13; sy=lambda y:117+(y-715)/2.13
 def turn(s,**k):
-    k=k or dict(pose='guide');a=s.shot(w=885,h=684,dots=1/1.5,c=pt(445,228),d=[1,0,0],**k);b=s.shot(w=270,h=684,dots=1/1.5,c=pt(300,228),d=[0,0,1],**k);c=s.shot(w=270,h=684,dots=1/1.5,c=pt(300,228),d=[0,0,-1],**k)
+    k=k or {};a=s.shot(w=885,h=684,dots=1/1.5,c=pt(445,228),d=[1,0,0],**k);b=s.shot(w=270,h=684,dots=1/1.5,c=pt(300,228),d=[0,0,1],**k);c=s.shot(w=270,h=684,dots=1/1.5,c=pt(300,228),d=[0,0,-1],**k)
     r=np.hstack([cv2.resize(T[0:456,x0:x1] if i<2 else T[501:957,x0:x1],None,fx=1.5,fy=1.5,interpolation=cv2.INTER_CUBIC) for i,(x0,x1) in enumerate(((150,740),(1125,1305),(1106,1286)))]); return np.vstack([r,np.hstack([a,b,c])])
 def face(s,**k):
     W,H=480,580;d=1/2.13/(W/364); ref=np.hstack([cv2.resize(F[10:450,115:479],(W,H),interpolation=cv2.INTER_CUBIC),cv2.resize(F[495:935,100:464],(W,H),interpolation=cv2.INTER_CUBIC)])

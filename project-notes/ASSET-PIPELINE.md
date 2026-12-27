@@ -60,6 +60,19 @@ Connor turned down the first set ("almost comically bad", 2026-12-27). It had on
 - Swing paths must not overshoot, or the leg hangs at full stretch and snaps back.
 - The tail trails gently. It never whips.
 
+### Front legs (learned the hard way, third round)
+- Reference: `reference/muybridge/` (Muybridge 1887, plates 716, 718 and 720, public domain, from the National Gallery of Art). `python3 tools/compare.py out.jpg trot` puts the real cat on top and ours below.
+- The leg swings by joint angles, not by a paw path: `fore()` in `moves.js` takes [when, upper arm, elbow, wrist] and `arm()` in `pose.js` works out where the paw is, whatever the body does. Upper arm is measured from straight down, minus = elbow behind the shoulder.
+- What a cat does: the elbow folds first, the wrist leads, the paw hangs down, then the forearm unfolds. The paw lands about under the nose and leaves the ground well behind the shoulder. Upper arm stays between about -75 and -10 in walk and trot. Elbow 80 to 135. In a gallop the chest is about 3 cm lower than standing.
+- Measured on seven walking cats (Rahmati 2025, PMC11737544): shoulder 87 to 124 degrees, elbow smallest in the middle of the swing, about 79.
+- Skeleton: upper arm and forearm nearly the same length, wrist about 3 cm above the ground, or the paw can't hang. Joints in `build_cat.py`, `pose.js` (dots) must match.
+- Skin helpers: `fWri` (half-way wrist bone), `fBris` (chest between the arms, lifts a little when an elbow folds up), shoulder blades carry the skin on top of them, `fElb` keeps the elbow pointed.
+- Skin tricks can't make up for a missing shape. The elbow only showed after the upper arm and elbow were sculpted.
+- Body too low plus chest pointing down makes the chest hang like a bag. Tip the body up a little instead.
+
+### Reviews by somebody else
+Only when Connor says so. One agent at a time, cheap model, gets the real photos and the filmed sheets and nothing about how it was made. Ask for PASS or FAIL, a score and faults with time and view. A fresh one finds more than one that has seen earlier rounds.
+
 ## New cats, new animals
 - A new look is a line in `looks.js`. A new collar or tail likewise.
 - A dog, raccoon or mouse: copy `cat.py`, trace its drawing, keep the bone names, and the moves carry over with new step sizes.

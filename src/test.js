@@ -5,7 +5,7 @@ const sc = new THREE.Scene(); sc.background = new THREE.Color('#ccc6c3');
 export function guideLight(sc) { const h = new THREE.HemisphereLight('#fff8f4', '#8d8488', 2.3), k = new THREE.DirectionalLight('#fff3e6', 1.7), b = new THREE.DirectionalLight('#dfe0ff', .5); k.position.set(.9, 2.2, 1.0); b.position.set(-1, 1.2, -1.6); k.castShadow = true; k.shadow.mapSize.set(2048, 2048); Object.assign(k.shadow.camera, { left: -.6, right: .6, top: .6, bottom: -.6, near: .1, far: 6 }); k.shadow.bias = -.0006; k.shadow.normalBias = .004; k.shadow.radius = 5; sc.add(h, k, b); return { h, k, b }; }
 const L = guideLight(sc); const fl = new THREE.Mesh(new THREE.PlaneGeometry(6, 6), new THREE.ShadowMaterial({ opacity: .22 })); fl.rotation.x = -Math.PI / 2; fl.receiveShadow = true; sc.add(fl);
 let cat, an;
-window.AnimM = Anim.MOVES;
+window.AnimM = Anim.MOVES; window.IDX = IDX;
 window.T = { async init(b64) { const b = Uint8Array.from(atob(b64), c => c.charCodeAt(0)); cat = new Cat(await loadCat(b.buffer)); sc.add(cat.group); applyLook(cat, {}); an = new Anim.CatAnimator(cat); T.cat = cat; T.an = an; return Object.keys(cat.bones).length; },
   shot(o) { const w = o.w || 600, h = o.h || 460; r.setPixelRatio(1); r.setSize(w, h, false); sc.background = new THREE.Color(o.bg || '#ccc6c3'); fl.visible = o.floor !== false; let cam; const s = (o.dots || 1) * S; 
     if (o.look !== undefined) applyLook(cat, o.look); cat.group.position.set(0, 0, 0); cat.group.rotation.set(0, 0, 0);
